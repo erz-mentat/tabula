@@ -340,6 +340,8 @@ input[type="number"] { font-family: var(--f-mono); font-variant-numeric: tabular
 .qquest label { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; } .qquest label input { flex: 1; color: inherit; }
 .qquest input[type=number] { width: 64px; flex: none; border-color: var(--line); }
 .qqzeile { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.qtypen { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 13px; color: var(--muted); } .qtypen small { width: 100%; }
+.qtyp { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; } .qtyp.weg { opacity: .45; cursor: default; }
 .qfarben { display: inline-flex; gap: 5px; margin-right: auto; } .qfarben button { width: 18px; height: 18px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
 .qfarben button[aria-pressed=true] { border-color: var(--ink); }
 .qfokus { position: fixed; inset: 0; z-index: 40; background: var(--bg); display: flex; flex-direction: column; padding: 18px 24px; overflow-y: auto; }
@@ -1673,7 +1675,8 @@ async function guarded(fn) {
    Gemessen wird Input (erfasste Zeit), nicht Output. Es läuft immer nur ein Timer; Pausen unter 10 Minuten verschmelzen zu einem Block. */
 const Q = { ansicht: (() => { try { return localStorage.getItem("cursus.ansicht") || "heute"; } catch (_) { return "heute"; } })(), andereAuf: false, ticker: null, fokusNotiz: "" };
 const QFARBEN = ["#c86b6b", "#d9a64e", "#8fb36a", "#6aa6b3", "#8b6cef", "#c67bb0", "#7b86b3", "#b98a5e"];
-const QANSICHTEN = [["heute", "Heute"], ["woche", "Woche"], ["kalender", "Kalender"], ["rueckblick", "Rückblick"], ["quests", "Quests"]];
+const QTYPEN = ["lern", "fokus", "gym", "va", "vb", "yt", "sach", "abend", "gt", "bib"];
+const QANSICHTEN = [["heute", "Heute"], ["woche", "Woche"], ["kalender", "Kalender"], ["rueckblick", "Rückblick"], ["quests", "Scopi"]];
 const qd = () => { if (!S.store.quest) S.store.quest = { quests: [], aufgaben: [], log: [], lauf: null }; const d = S.store.quest; for (const k of ["quests", "aufgaben", "log"]) if (!Array.isArray(d[k])) d[k] = []; return d; };
 const qQuests = () => qd().quests.filter(x => !x.archiv);
 const qQuest = id => id ? qd().quests.find(x => x.id === id) : null;
@@ -1706,6 +1709,13 @@ function qWoche(ws) {
   const L = qd().lauf, eintraege = [...qd().log]; if (L && !L.pause) { const a = qd().aufgaben.find(x => x.id === L.aufgabe); eintraege.push({ aufgabe: L.aufgabe, quest: a ? a.quest : null, von: L.start, bis: Date.now() }); }
   for (const l of eintraege) { if (l.bis <= von || l.von >= bis) continue; const ms = Math.min(l.bis, bis) - Math.max(l.von, von), t = Math.min(6, Math.max(0, Math.floor((Math.max(l.von, von) - von) / 864e5))), q = qQuest(l.quest) ? l.quest : null;
     if (q) { tage[t].quest += ms; jeQuest[q] = (jeQuest[q] || 0) + ms; } else tage[t].anderes += ms; }
+  // Seit Tabula LIII (Davids Wahl 1.12.: Kalender bleibt, ist aber mit den Scopi verbunden): vergangene feste Blöcke einer Blockart, die einem Scopus
+  // zugeordnet ist, zählen zu dessen Stunden; was in derselben Zeit schon mit der Stoppuhr erfasst ist, wird nicht doppelt gezählt.
+  const typQ = {}; for (const q of qQuests()) for (const t of q.typen || []) typQ[t] = q.id;
+  const jetzt = Date.now();
+  for (const e of S.events || []) { const q = e.type && typQ[e.type]; if (!q || e.allDay) continue; const a = Math.max(+e.start, von), z = Math.min(+e.end, bis, jetzt); if (z <= a) continue;
+    let ms = z - a; for (const l of eintraege) { const ov = Math.min(z, l.bis) - Math.max(a, l.von); if (ov > 0) ms -= ov; } if (ms < 60e3) continue;
+    const t = Math.min(6, Math.floor((a - von) / 864e5)); tage[t].quest += ms; jeQuest[q] = (jeQuest[q] || 0) + ms; }
   const quest = tage.reduce((s, t) => s + t.quest, 0), anderes = tage.reduce((s, t) => s + t.anderes, 0), ziel = qQuests().reduce((s, q) => s + (+q.ziel || 0), 0) * 3600e3;
   return { tage, jeQuest, quest, anderes, ziel };
 }
@@ -1726,7 +1736,7 @@ function qKarte(a, kurz) {
 }
 function qNeuForm(tag, kurz) {
   const opt = qQuests().map(q => `<option value="${q.id}">${esc(q.name)}</option>`).join("") + `<option value="">Anderes</option>`;
-  return `<form class="qneu${kurz ? " kurz" : ""}" data-form="qneu" data-tag="${tag}"><input name="t" placeholder="${kurz ? "Aufgabe …" : "Aufgabe hinzufügen …"}" autocomplete="off" aria-label="Neue Aufgabe">${kurz ? "" : `<select name="q" aria-label="Quest">${opt}</select>`}<button class="btn quiet" name="wo" value="oben" title="Oben einreihen">↑ Oben</button>${kurz ? "" : `<button class="btn quiet" name="wo" value="unten" title="Unten einreihen">↓ Unten</button>`}</form>`;
+  return `<form class="qneu${kurz ? " kurz" : ""}" data-form="qneu" data-tag="${tag}"><input name="t" placeholder="${kurz ? "Aufgabe …" : "Aufgabe hinzufügen …"}" autocomplete="off" aria-label="Neue Aufgabe">${kurz ? "" : `<select name="q" aria-label="Scopus">${opt}</select>`}<button class="btn quiet" name="wo" value="oben" title="Oben einreihen">↑ Oben</button>${kurz ? "" : `<button class="btn quiet" name="wo" value="unten" title="Unten einreihen">↓ Unten</button>`}</form>`;
 }
 function qZeitleiste(tag) {
   const d = ymdToDate(tag), H = [6, 24], h = 30, top = m => ((m - H[0] * 60) / 60) * h;
@@ -1741,9 +1751,9 @@ function qZeitleiste(tag) {
 function qHeuteHtml() {
   const tag = qHeute(), L = qTag(tag), istQ = a => !!qQuest(a.quest) && !qQuest(a.quest).archiv, qa = L.filter(istQ), an = L.filter(a => !istQ(a));
   const w = qWoche(mondayOf(new Date())), heuteMs = w.tage[(new Date().getDay() + 6) % 7].quest, pct = w.ziel ? Math.min(100, Math.round(w.quest / w.ziel * 100)) : 0;
-  const leer = !qQuests().length ? `<div class="qhinweis">Lege unter <button class="btn quiet" data-act="qAnsicht" data-v="quests">Quests</button> deine großen Ziele an. Aufgaben, die zu einem Ziel gehören, stehen dann oben; alles andere unter „Anderes“.</div>` : "";
+  const leer = !qQuests().length ? `<div class="qhinweis">Lege unter <button class="btn quiet" data-act="qAnsicht" data-v="quests">Scopi</button> deine großen Ziele an. Aufgaben, die zu einem Scopus gehören, stehen dann oben; alles andere unter „Anderes“.</div>` : "";
   return `<div class="qkopf"><h2>${dayName(new Date())}</h2><div class="qsum"><div><b>${qStd(heuteMs)}</b> heute</div><div class="qbar" title="${qStd(w.quest)} von ${qStd(w.ziel)} in dieser Woche"><i style="width:${pct}%"></i></div><small>${qStd(w.quest)}${w.ziel ? " von " + qStd(w.ziel) : ""} diese Woche</small></div></div>
-  <div class="qheute"><div class="qliste">${leer}<div class="qabschn">Quest-Arbeit</div>${qNeuForm(tag)}${qa.map(a => qKarte(a)).join("") || `<p class="qleer">Noch nichts für heute. Was bringt eine deiner Quests heute am meisten voran?</p>`}
+  <div class="qheute"><div class="qliste">${leer}<div class="qabschn">Scopus-Arbeit</div>${qNeuForm(tag)}${qa.map(a => qKarte(a)).join("") || `<p class="qleer">Noch nichts für heute. Was bringt einen deiner Scopi heute am meisten voran?</p>`}
     <details class="qanderes"${Q.andereAuf ? " open" : ""}><summary data-act="qAndere">Anderes${an.length ? ` (${an.filter(a => !a.erledigt).length} offen)` : ""}</summary>${an.map(a => qKarte(a)).join("") || `<p class="qleer">Nichts.</p>`}</details></div>
     <div class="qzeit"><div class="qabschn">Tag</div>${qZeitleiste(tag)}</div></div>`;
 }
@@ -1755,20 +1765,21 @@ function qWocheHtml() {
 function qRueckHtml() {
   const w = qWoche(S.weekStart), max = Math.max(3600e3, ...w.tage.map(t => t.quest)), gesamt = w.quest + w.anderes, anteil = gesamt >= 60e3 ? Math.round(w.quest / gesamt * 100) : 0, ht = (new Date().getDay() + 6) % 7, tageBisher = +mondayOf(new Date()) === +S.weekStart ? ht + 1 : 7;
   const qs = qQuests().map(q => ({ q, ms: w.jeQuest[q.id] || 0 })).sort((a, b) => b.ms - a.ms), qmax = Math.max(3600e3, ...qs.map(x => Math.max(x.ms, (+x.q.ziel || 0) * 3600e3)));
-  return `<div class="qkopf"><h2>Wochenrückblick</h2><p class="qsub">Wie viel deiner Woche deine Quests vorangebracht hat. ${esc(weekRangeText())}</p></div>
-  <div class="qkacheln"><div class="qkachel"><small>Quest-Stunden</small><b class="gold">${qStd(w.quest)}</b>${w.ziel ? `<span>von ${qStd(w.ziel)} · ${Math.round(w.quest / w.ziel * 100)} %</span>` : `<span>Wochenziele unter Quests eintragen</span>`}</div><div class="qkachel"><small>Schnitt je Tag</small><b>${qStd(w.quest / tageBisher)}</b><span>Quest-Arbeit</span></div><div class="qkachel"><small>Quest-Arbeit gegen Anderes</small><b>${gesamt >= 60e3 ? anteil + " %" : "–"}</b><span>${qStd(w.quest)} gegen ${qStd(w.anderes)}</span></div></div>
-  <div class="qrueck"><div class="qkachel"><small>Quest-Stunden je Tag</small><div class="qsaeulen">${w.tage.map((t, i) => `<div class="qsaeule${i === ht && tageBisher <= 7 && +mondayOf(new Date()) === +S.weekStart ? " heute" : ""}"><span>${qStd(t.quest)}</span><i style="height:${Math.round(t.quest / max * 100)}%"></i><em>${DSHORT[i]}</em></div>`).join("")}</div></div>
-    <div class="qkachel"><small>Stunden je Quest</small>${qs.map(x => `<div class="qjeq"><span><i style="background:${x.q.farbe}"></i>${esc(x.q.name)}</span><div class="qjeqbar"><b style="width:${Math.round(x.ms / qmax * 100)}%;background:${x.q.farbe}"></b>${x.q.ziel ? `<u style="left:${Math.round(x.q.ziel * 3600e3 / qmax * 100)}%" title="Ziel ${x.q.ziel} h"></u>` : ""}</div><em>${qStd(x.ms)}${x.q.ziel ? " / " + x.q.ziel + " h" : ""}</em></div>`).join("") || `<p class="qleer">Noch keine Quests.</p>`}
-      <small style="margin-top:14px">Quest-Arbeit gegen Anderes</small><div class="qquote"><b style="width:${anteil}%"></b></div></div></div>
+  return `<div class="qkopf"><h2>Wochenrückblick</h2><p class="qsub">Wie viel deine Woche deine Scopi vorangebracht hat. ${esc(weekRangeText())}</p></div>
+  <div class="qkacheln"><div class="qkachel"><small>Scopus-Stunden</small><b class="gold">${qStd(w.quest)}</b>${w.ziel ? `<span>von ${qStd(w.ziel)} · ${Math.round(w.quest / w.ziel * 100)} %</span>` : `<span>Wochenziele unter Scopi eintragen</span>`}</div><div class="qkachel"><small>Schnitt je Tag</small><b>${qStd(w.quest / tageBisher)}</b><span>Scopus-Arbeit</span></div><div class="qkachel"><small>Scopus-Arbeit gegen Anderes</small><b>${gesamt >= 60e3 ? anteil + " %" : "–"}</b><span>${qStd(w.quest)} gegen ${qStd(w.anderes)}</span></div></div>
+  <div class="qrueck"><div class="qkachel"><small>Scopus-Stunden je Tag</small><div class="qsaeulen">${w.tage.map((t, i) => `<div class="qsaeule${i === ht && tageBisher <= 7 && +mondayOf(new Date()) === +S.weekStart ? " heute" : ""}"><span>${qStd(t.quest)}</span><i style="height:${Math.round(t.quest / max * 100)}%"></i><em>${DSHORT[i]}</em></div>`).join("")}</div></div>
+    <div class="qkachel"><small>Stunden je Scopus</small>${qs.map(x => `<div class="qjeq"><span><i style="background:${x.q.farbe}"></i>${esc(x.q.name)}</span><div class="qjeqbar"><b style="width:${Math.round(x.ms / qmax * 100)}%;background:${x.q.farbe}"></b>${x.q.ziel ? `<u style="left:${Math.round(x.q.ziel * 3600e3 / qmax * 100)}%" title="Ziel ${x.q.ziel} h"></u>` : ""}</div><em>${qStd(x.ms)}${x.q.ziel ? " / " + x.q.ziel + " h" : ""}</em></div>`).join("") || `<p class="qleer">Noch keine Scopi.</p>`}
+      <small style="margin-top:14px">Scopus-Arbeit gegen Anderes</small><div class="qquote"><b style="width:${anteil}%"></b></div></div></div>
   <p class="qsub">Fürs Wochenritual am Sonntag: Was lief gut, was nicht, warum? Passt der Alltag zu den Zielen, oder müssen die Ziele sich ändern?</p>`;
 }
 function qQuestsHtml() {
   const w = qWoche(mondayOf(new Date()));
-  return `<div class="qkopf"><h2>Quests</h2><p class="qsub">Deine großen Ziele, von oben nach unten: Wofür? Was davon dieses Jahr, dieses Quartal, diese Woche? Jede Aufgabe gehört zu einer Quest oder zu „Anderes“.</p></div>
-  <div class="qqliste">${qQuests().map(q => `<form class="qquest" data-form="qquest" data-id="${q.id}" style="--q:${q.farbe}"><div class="qqkopf"><input name="name" value="${esc(q.name)}" aria-label="Name der Quest"><span class="qqstd">${qStd(w.jeQuest[q.id] || 0)} diese Woche</span></div>
+  return `<div class="qkopf"><h2>Scopi</h2><p class="qsub">Deine großen Ziele, von oben nach unten: Wofür? Was davon dieses Jahr, dieses Quartal, diese Woche? Jede Aufgabe gehört zu einem Scopus oder zu „Anderes“.</p></div>
+  <div class="qqliste">${qQuests().map(q => `<form class="qquest" data-form="qquest" data-id="${q.id}" style="--q:${q.farbe}"><div class="qqkopf"><input name="name" value="${esc(q.name)}" aria-label="Name des Scopus"><span class="qqstd">${qStd(w.jeQuest[q.id] || 0)} diese Woche</span></div>
     <label>Wofür<input name="wofuer" value="${esc(q.wofuer || "")}" placeholder="Was bringt dich das im Leben weiter?"></label><div class="qqzeile"><label>Wochenziel<input name="ziel" type="number" min="0" max="80" step="0.5" value="${+q.ziel || 0}"> h</label>
-    <span class="qfarben">${QFARBEN.map(f => `<button type="button" data-act="qFarbe" data-id="${q.id}" data-f="${f}" style="background:${f}"${f === q.farbe ? ' aria-pressed="true"' : ""} aria-label="Farbe"></button>`).join("")}</span><button class="btn quiet" type="submit">Sichern</button><button class="btn quiet" type="button" data-act="qQuestWeg" data-id="${q.id}">Abschließen</button></div></form>`).join("")}
-  <form class="qquest neu" data-form="qquestneu"><div class="qqkopf"><input name="name" placeholder="Neue Quest, etwa „Abschluss mit Top-Schnitt“" aria-label="Neue Quest"></div><div class="qqzeile"><label>Wochenziel<input name="ziel" type="number" min="0" max="80" step="0.5" value="5"> h</label><button class="btn primary" type="submit">Anlegen</button></div></form></div>
+    <span class="qfarben">${QFARBEN.map(f => `<button type="button" data-act="qFarbe" data-id="${q.id}" data-f="${f}" style="background:${f}"${f === q.farbe ? ' aria-pressed="true"' : ""} aria-label="Farbe"></button>`).join("")}</span><button class="btn quiet" type="submit">Sichern</button><button class="btn quiet" type="button" data-act="qQuestWeg" data-id="${q.id}">Abschließen</button></div>
+    <div class="qtypen"><small>Feste Blöcke, die zählen</small>${QTYPEN.map(t => { const bei = qQuests().find(x => x.id !== q.id && (x.typen || []).includes(t)); return `<label class="qtyp${bei ? " weg" : ""}" title="${bei ? "gehört schon zu " + esc(bei.name) : ""}"><input type="checkbox" data-act="qTyp" data-id="${q.id}" data-t="${t}"${(q.typen || []).includes(t) ? " checked" : ""}${bei ? " disabled" : ""}>${esc(META[t].label)}</label>`; }).join("")}</div></form>`).join("")}
+  <form class="qquest neu" data-form="qquestneu"><div class="qqkopf"><input name="name" placeholder="Neuer Scopus, etwa „Abschluss mit Top-Schnitt“" aria-label="Neuer Scopus"></div><div class="qqzeile"><label>Wochenziel<input name="ziel" type="number" min="0" max="80" step="0.5" value="5"> h</label><button class="btn primary" type="submit">Anlegen</button></div></form></div>
   ${qd().quests.some(q => q.archiv) ? `<p class="qsub">Abgeschlossen: ${qd().quests.filter(q => q.archiv).map(q => esc(q.name)).join(", ")}</p>` : ""}`;
 }
 function qFokusHtml() {
@@ -1801,8 +1812,9 @@ const QA = {
   qOrd(el) { const a = qAufgabe(el.dataset.id); if (!a) return; const L = qTag(a.tag).filter(x => !x.erledigt), i = L.indexOf(a), j = i + (+el.dataset.d); if (j < 0 || j >= L.length) return; const t = L[j].ord; L[j].ord = a.ord; a.ord = t; if (a.ord === L[j].ord) a.ord += +el.dataset.d * 0.5; qSpeichern(); },
   qTagWeg(el) { const a = qAufgabe(el.dataset.id); if (!a) return; const neu = ymd(addDays(ymdToDate(a.tag), +el.dataset.d)); if (neu < qHeute()) return toast("In die Vergangenheit verschiebt Cursus nichts."); a.tag = neu; a.ord = qOrdNeu(neu, false); qSpeichern(); },
   qBearb(el) { const a = qAufgabe(el.dataset.id); if (!a) return; const opt = qQuests().map(q => `<option value="${q.id}"${q.id === a.quest ? " selected" : ""}>${esc(q.name)}</option>`).join("") + `<option value=""${!qQuest(a.quest) ? " selected" : ""}>Anderes</option>`;
-    openSheet(`<h3>Aufgabe</h3><form data-form="qbearb" data-id="${a.id}"><label class="fl">Titel<input name="titel" value="${esc(a.titel)}"></label><label class="fl">Quest<select name="quest">${opt}</select></label><label class="fl">Tag<input name="tag" type="date" value="${a.tag}"></label><label class="fl">Notizen<textarea name="notiz" rows="4">${esc(a.notiz || "")}</textarea></label><label class="fl">Arbeit nachtragen (Minuten)<input name="nach" type="number" min="0" max="600" value="0"></label><div class="acts"><button class="btn danger" type="button" data-act="qLoeschen" data-id="${a.id}">Löschen</button><button class="btn primary" type="submit">Sichern</button></div></form>`, "qbearb"); },
+    openSheet(`<h3>Aufgabe</h3><form data-form="qbearb" data-id="${a.id}"><label class="fl">Titel<input name="titel" value="${esc(a.titel)}"></label><label class="fl">Scopus<select name="quest">${opt}</select></label><label class="fl">Tag<input name="tag" type="date" value="${a.tag}"></label><label class="fl">Notizen<textarea name="notiz" rows="4">${esc(a.notiz || "")}</textarea></label><label class="fl">Arbeit nachtragen (Minuten)<input name="nach" type="number" min="0" max="600" value="0"></label><div class="acts"><button class="btn danger" type="button" data-act="qLoeschen" data-id="${a.id}">Löschen</button><button class="btn primary" type="submit">Sichern</button></div></form>`, "qbearb"); },
   qLoeschen(el) { const a = qAufgabe(el.dataset.id); if (!a) return; const L = qd().lauf; if (L && L.aufgabe === a.id) qStop(); a.weg = Date.now(); closeSheet(); qSpeichern(); toast("Aufgabe gelöscht; die erfasste Zeit bleibt im Protokoll."); },
+  qTyp(el) { const q = qQuest(el.dataset.id); if (!q) return; const t = el.dataset.t, L = new Set(q.typen || []); if (el.checked) { for (const x of qQuests()) if (x.typen) x.typen = x.typen.filter(y => y !== t); L.add(t); } else L.delete(t); q.typen = [...L]; persist(); setTimeout(qRender, 0); },
   qFarbe(el) { const q = qQuest(el.dataset.id); if (!q) return; q.farbe = el.dataset.f; qSpeichern(); },
   qQuestWeg(el) { const q = qQuest(el.dataset.id); if (!q) return; if (!confirm(`„${q.name}“ abschließen? Die Stunden bleiben im Rückblick, neue Aufgaben gehen dann zu „Anderes“.`)) return; q.archiv = Date.now(); qSpeichern(); },
   qFokusAuf() { $("#qfokus").hidden = false; $("#qfokus").innerHTML = qFokusHtml(); qTicker(); },
@@ -1817,7 +1829,7 @@ function qFormular(f) {
     if (f.elements.q) Q.letzteQuest = q;
     qd().aufgaben.push({ id: rid(), titel: t.slice(0, 200), quest: qQuest(q) ? q : null, tag, ord: qOrdNeu(tag, oben), at: Date.now() }); f.elements.t.value = ""; qSpeichern(); setTimeout(() => { const x = document.querySelector(`form[data-form="qneu"][data-tag="${tag}"] input[name="t"]`); if (x) x.focus(); }, 30); return true; }
   if (k === "qquestneu") { const n = f.elements.name.value.trim(); if (!n) return true; const ben = new Set(qQuests().map(q => q.farbe)); qd().quests.push({ id: rid(), name: n.slice(0, 80), ziel: Math.max(0, +f.elements.ziel.value || 0), farbe: QFARBEN.find(x => !ben.has(x)) || QFARBEN[qd().quests.length % QFARBEN.length], wofuer: "", at: Date.now() }); qSpeichern(); return true; }
-  if (k === "qquest") { const q = qQuest(f.dataset.id); if (!q) return true; q.name = f.elements.name.value.trim().slice(0, 80) || q.name; q.ziel = Math.max(0, +f.elements.ziel.value || 0); q.wofuer = f.elements.wofuer.value.trim().slice(0, 240); qSpeichern(); toast("Quest gesichert."); return true; }
+  if (k === "qquest") { const q = qQuest(f.dataset.id); if (!q) return true; q.name = f.elements.name.value.trim().slice(0, 80) || q.name; q.ziel = Math.max(0, +f.elements.ziel.value || 0); q.wofuer = f.elements.wofuer.value.trim().slice(0, 240); qSpeichern(); toast("Scopus gesichert."); return true; }
   if (k === "qbearb") { const a = qAufgabe(f.dataset.id); if (!a) return true; a.titel = f.elements.titel.value.trim().slice(0, 200) || a.titel; a.quest = f.elements.quest.value || null; const tag = f.elements.tag.value; if (tag && tag !== a.tag) { a.tag = tag; a.ord = qOrdNeu(tag, false); } a.notiz = f.elements.notiz.value.slice(0, 4000);
     const nach = Math.min(600, Math.max(0, +f.elements.nach.value || 0)); if (nach) { const bis = Date.now(); qd().log.push({ id: rid(), aufgabe: a.id, quest: a.quest, titel: a.titel, von: bis - nach * 60e3, bis, nachgetragen: true }); } closeSheet(); qSpeichern(); return true; }
   return false;
@@ -2141,7 +2153,7 @@ function normalizeYt(raw) {
 Object.assign(A, QA);
 document.addEventListener("click", e => {
   const a = e.target.closest("[data-act]");
-  if (a && A[a.dataset.act]) { e.preventDefault(); A[a.dataset.act](a, e); return; }
+  if (a && A[a.dataset.act]) { if (a.type !== "checkbox") e.preventDefault(); A[a.dataset.act](a, e); return; }
   if (e.target === $("#scrim")) { closeSheet(); return; }
   const col = e.target.closest(".col");
   if (col && !e.target.closest(".blk")) {
