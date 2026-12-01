@@ -260,6 +260,98 @@ input[type="number"] { font-family: var(--f-mono); font-variant-numeric: tabular
 .chip.wx.wet, .chip.geb { background: transparent; border-color: var(--line); }
 .types button[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 12%, var(--surface)); }
 :focus-visible { outline-color: #c4b5fd; }
+/* Quests (seit Tabula LII): Heute, Woche, Fokus, Rückblick, Quests */
+.qnav { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 0 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.qtab { background: none; border: 0; border-radius: 8px; padding: 6px 12px; min-height: 34px; color: var(--muted); font: inherit; font-weight: 500; cursor: pointer; }
+.qtab:hover { color: var(--ink); background: var(--surface); }
+.qtab.an { color: var(--ink); background: var(--surface); box-shadow: inset 0 -2px 0 var(--accent); }
+.qtab.qfok { margin-left: auto; border: 1px solid var(--line); }
+.qview { min-height: 60vh; }
+.qkopf { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.qkopf h2 { margin: 0; font-family: var(--f-display); font-size: 30px; font-weight: 500; }
+.qsub { color: var(--muted); margin: 4px 0 0; max-width: 70ch; }
+.qsum { display: grid; grid-template-columns: auto 180px; gap: 2px 12px; align-items: center; font-size: 14px; }
+.qsum b { font-size: 18px; } .qsum small { grid-column: 2; color: var(--muted); }
+.qbar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; } .qbar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.qheute { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+@media (max-width: 900px) { .qheute { grid-template-columns: 1fr; } }
+.qabschn { font-size: 13px; color: var(--muted); font-weight: 600; margin: 4px 0 8px; }
+.qliste { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.qneu { display: flex; gap: 6px; } .qneu input { flex: 1; min-width: 0; } .qneu select { max-width: 160px; }
+.qneu input, .qneu select { border: 1px solid var(--line); background: var(--surface); color: inherit; border-radius: 8px; padding: 6px 10px; min-height: 36px; font: inherit; }
+.qneu.kurz input { min-height: 30px; padding: 4px 8px; font-size: 13px; } .qneu.kurz .btn { min-height: 30px; padding: 2px 8px; font-size: 12px; }
+.qkarte { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px 8px 16px; }
+.qkarte::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 4px; border-radius: 0 3px 3px 0; background: var(--q); }
+.qkarte.laeuft { border-color: var(--accent); }
+.qkarte.fertig { opacity: .55; } .qkarte.fertig .qtitel { text-decoration: line-through; }
+.qtitel { font-weight: 500; overflow-wrap: anywhere; }
+.qzeile { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; color: var(--muted); }
+.qhaken { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--muted); background: none; color: transparent; cursor: pointer; font-size: 12px; padding: 0; }
+.qhaken:hover, .fertig .qhaken { color: var(--accent-ink); border-color: var(--accent); background: var(--accent); }
+.qchip { display: inline-flex; align-items: center; gap: 5px; } .qchip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.qdauer { font-variant-numeric: tabular-nums; }
+.qplay { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: none; color: inherit; cursor: pointer; font-size: 11px; }
+.qkarte.laeuft .qplay { background: var(--accent); border-color: var(--accent); color: #fff; }
+.qmehr { display: inline-flex; gap: 2px; } .qmehr button { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 2px 6px; border-radius: 6px; font: inherit; font-size: 12px; }
+.qmehr button:hover { background: var(--line); color: inherit; }
+.qkarte .qmehr { opacity: 0; transition: opacity .12s; } .qkarte:hover .qmehr, .qkarte:focus-within .qmehr { opacity: 1; }
+@media (hover: none) { .qkarte .qmehr { opacity: 1; } }
+.qleer { color: var(--muted); font-size: 14px; margin: 6px 2px; }
+.qhinweis { border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; color: var(--muted); font-size: 14px; }
+.qanderes { margin-top: 10px; } .qanderes summary { cursor: pointer; color: var(--muted); font-size: 13px; font-weight: 600; padding: 4px 0 8px; }
+.qanderes .qkarte { margin-bottom: 8px; }
+.qzeit { position: sticky; top: 12px; }
+.qleiste { position: relative; border-left: 1px solid var(--line); margin-left: 44px; max-height: 70vh; overflow-y: auto; }
+.qzeit .qleiste { overflow: visible; max-height: none; }
+.qstd { position: absolute; left: -44px; font-size: 11px; color: var(--muted); transform: translateY(-6px); width: 38px; text-align: right; }
+.qblk { position: absolute; left: 6px; right: 4px; border-radius: 6px; padding: 2px 8px; font-size: 12px; overflow: hidden; }
+.qblk span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qblk.fest { background: color-mix(in srgb, var(--q) 22%, transparent); border-left: 3px solid var(--q); color: var(--muted); right: 50%; }
+.qblk.log { left: 52%; background: color-mix(in srgb, var(--q) 70%, transparent); color: #fff; }
+.qblk.live { outline: 1px dashed #fff8; }
+.qjetzt { position: absolute; left: 0; right: 0; height: 0; border-top: 2px solid var(--accent); }
+.qwoche { display: grid; grid-template-columns: repeat(7, minmax(150px, 1fr)); gap: 10px; overflow-x: auto; padding-bottom: 8px; }
+.qtagsp { display: flex; flex-direction: column; gap: 6px; min-width: 0; background: color-mix(in srgb, var(--surface) 50%, transparent); border-radius: 10px; padding: 8px; }
+.qtagsp.heute { box-shadow: inset 0 0 0 1px var(--accent); } .qtagsp.vorbei { opacity: .6; }
+.qtagkopf { font-size: 13px; color: var(--muted); } .qtagkopf b { color: inherit; font-size: 16px; margin-left: 2px; }
+.qtagsp .qkarte { padding: 8px 8px 6px 12px; font-size: 13px; } .qtagsp .qplay, .qtagsp .qchip { display: none; }
+.qkacheln { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+.qrueck { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+@media (max-width: 800px) { .qkacheln, .qrueck { grid-template-columns: 1fr; } }
+.qkachel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.qkachel small { color: var(--muted); font-size: 13px; } .qkachel b { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; } .qkachel b.gold { color: var(--accent); } .qkachel > span { color: var(--muted); font-size: 13px; }
+.qsaeulen { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 170px; align-items: end; margin-top: 10px; }
+.qsaeule { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; font-size: 11px; color: var(--muted); }
+.qsaeule i { width: 70%; min-height: 2px; background: color-mix(in srgb, var(--accent) 55%, transparent); border-radius: 4px 4px 0 0; } .qsaeule.heute i { background: var(--accent); }
+.qsaeule em { font-style: normal; }
+.qjeq { display: grid; grid-template-columns: 140px 1fr auto; gap: 10px; align-items: center; font-size: 13px; margin-top: 8px; }
+.qjeq span { display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .qjeq span i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.qjeq em { font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; }
+.qjeqbar { position: relative; height: 8px; border-radius: 4px; background: var(--line); } .qjeqbar b { display: block; height: 100%; border-radius: 4px; }
+.qjeqbar u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--muted); }
+.qquote { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; } .qquote b { display: block; height: 100%; background: var(--accent); }
+.qqliste { display: flex; flex-direction: column; gap: 10px; max-width: 760px; }
+.qquest { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 12px 20px; display: flex; flex-direction: column; gap: 8px; }
+.qquest::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 5px; border-radius: 0 3px 3px 0; background: var(--q, var(--line)); }
+.qquest.neu { border-style: dashed; }
+.qquest input { border: 1px solid transparent; background: none; color: inherit; font: inherit; border-radius: 6px; padding: 4px 6px; }
+.qquest input:hover, .qquest input:focus { border-color: var(--line); }
+.qqkopf { display: flex; align-items: center; gap: 10px; } .qqkopf input { flex: 1; font-size: 17px; font-weight: 600; } .qqstd { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.qquest label { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; } .qquest label input { flex: 1; color: inherit; }
+.qquest input[type=number] { width: 64px; flex: none; border-color: var(--line); }
+.qqzeile { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.qfarben { display: inline-flex; gap: 5px; margin-right: auto; } .qfarben button { width: 18px; height: 18px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
+.qfarben button[aria-pressed=true] { border-color: var(--ink); }
+.qfokus { position: fixed; inset: 0; z-index: 40; background: var(--bg); display: flex; flex-direction: column; padding: 18px 24px; overflow-y: auto; }
+.qfkopf { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 14px; }
+.qfmitte { margin: 8vh auto 0; width: min(560px, 100%); display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.qfmitte h3 { font-family: var(--f-display); font-size: 32px; font-weight: 500; margin: 4px 0; overflow-wrap: anywhere; }
+.qfuhr { font-size: 64px; font-weight: 300; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+.qfstand { color: var(--muted); font-size: 13px; margin-top: -8px; }
+.qfknoepfe { display: flex; gap: 10px; } .qfknoepfe .btn { min-width: 120px; min-height: 42px; }
+.qfnotiz { width: 100%; min-height: 140px; border: 1px solid var(--line); background: var(--surface); color: inherit; border-radius: 10px; padding: 10px 12px; font: inherit; resize: vertical; text-align: left; }
+@media (max-width: 640px) { .qneu { flex-wrap: wrap; } .qneu input { flex: 1 1 100%; } .qneu select { flex: 1; max-width: none; } .qkopf h2 { font-size: 26px; } }
+@media (prefers-reduced-motion: reduce) { .qkarte .qmehr { transition: none; } }
 </style>
 
 <div class="wrap">
@@ -281,16 +373,19 @@ input[type="number"] { font-family: var(--f-mono); font-variant-numeric: tabular
       <a class="btn quiet" href="https://claude.ai/artifact/JUTZ9quojkrynmfz3efk89" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Morgenbericht</a>
     </div>
   </header>
+  <nav class="qnav" id="qnav" aria-label="Ansichten"></nav>
   <div id="banner"></div>
   <form class="cmd" data-form="cmd" id="cmd" hidden>
     <label class="cmd-lab" for="cmd-in">Sag Cursus, was sich ändert</label>
     <div class="cmd-row"><input type="text" id="cmd-in" autocomplete="off" placeholder="z. B. Gym auf morgen, dafür eine Lernzeit weg"><button class="btn primary" type="submit" id="cmd-go">Ausführen</button><button class="btn quiet" type="button" data-act="cmdStop" id="cmd-stop" hidden>Stopp</button></div>
     <div class="cmd-out" id="cmd-out" aria-live="polite" hidden></div>
   </form>
-  <div class="layout">
+  <div class="layout" id="kalLayout">
     <section class="planbox" id="plan" aria-label="Wochenplan"></section>
     <aside class="side" id="side"></aside>
   </div>
+  <section class="qview" id="qview" hidden></section>
+  <div class="qfokus" id="qfokus" hidden></div>
 </div>
 <div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -347,7 +442,9 @@ const DEFAULT_STORE = {
   books: { sach: "", abend: "" },
   birthdays: [],
   tests: [],
-  done: {}
+  done: {},
+  // Seit Tabula LII (Davids Wunsch 1.12.: Cursus nach dem Vorbild der Quest-App): Ziele (Quests), Tagesaufgaben ohne Uhrzeit, Zeitprotokoll
+  quest: { quests: [], aufgaben: [], log: [], lauf: null }
 };
 // Öffentliche Fassung: neutraler Start ohne Davids Alltag
 if (window.__PUBLICA__) {
@@ -1461,7 +1558,7 @@ function birthdaysHtml() {
     return `<li class="${days <= 14 ? "soon" : ""}"><b>${esc(b.name)}${age ? ` <span class="mono">wird ${age}</span>` : ""}</b><span class="mono">${b.next.getDate()}. ${MON[b.next.getMonth()]} · ${when}</span><button class="mini" data-act="gebDel" data-id="${esc(b.id)}" aria-label="${esc(b.name)} entfernen">✕</button></li>`;
   }).join("")}</ul>`;
 }
-function render() { renderHeader(); renderGrid(); renderSide(); }
+function render() { renderHeader(); qNav(); if (Q.ansicht === "kalender") { renderGrid(); renderSide(); } else qRender(); }
 
 /* ---------- Blätter ---------- */
 function openSheet(html, kind) {
@@ -1571,6 +1668,170 @@ async function guarded(fn) {
   S.busy = true; renderHeader();
   try { await fn(); } finally { S.busy = false; renderHeader(); }
 }
+/* ---------- Quests: Tagesaufgaben ohne Uhrzeit, Fokus, Zeitprotokoll, Rückblick (seit Tabula LII, Vorbild Quest-App; Davids Wunsch 1.12.2026) ----------
+   Aufgaben hängen an einem Tag und haben eine Reihenfolge, keine Uhrzeit. Eine Quest ist ein großes Ziel mit Farbe und Wochenziel in Stunden.
+   Gemessen wird Input (erfasste Zeit), nicht Output. Es läuft immer nur ein Timer; Pausen unter 10 Minuten verschmelzen zu einem Block. */
+const Q = { ansicht: (() => { try { return localStorage.getItem("cursus.ansicht") || "heute"; } catch (_) { return "heute"; } })(), andereAuf: false, ticker: null, fokusNotiz: "" };
+const QFARBEN = ["#c86b6b", "#d9a64e", "#8fb36a", "#6aa6b3", "#8b6cef", "#c67bb0", "#7b86b3", "#b98a5e"];
+const QANSICHTEN = [["heute", "Heute"], ["woche", "Woche"], ["kalender", "Kalender"], ["rueckblick", "Rückblick"], ["quests", "Quests"]];
+const qd = () => { if (!S.store.quest) S.store.quest = { quests: [], aufgaben: [], log: [], lauf: null }; const d = S.store.quest; for (const k of ["quests", "aufgaben", "log"]) if (!Array.isArray(d[k])) d[k] = []; return d; };
+const qQuests = () => qd().quests.filter(x => !x.archiv);
+const qQuest = id => id ? qd().quests.find(x => x.id === id) : null;
+const qFarbe = a => { const q = a && qQuest(a.quest); return q ? q.farbe : "var(--line)"; };
+const qHeute = () => ymd(new Date());
+const qMinTxt = min => { min = Math.round(min); return min >= 60 ? `${Math.floor(min / 60)}:${pad(min % 60)}` : `${min} min`; };
+const qStd = ms => (Math.round(ms / 360000) / 10).toLocaleString("de-DE") + " h";
+const qUhr = ms => { const t = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60; return h ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`; };
+const qLaufMs = () => { const L = qd().lauf; return L && !L.pause ? Date.now() - L.start : 0; };
+function qZeit(id) { let ms = 0; for (const l of qd().log) if (l.aufgabe === id) ms += l.bis - l.von; const L = qd().lauf; if (L && L.aufgabe === id) ms += qLaufMs(); return ms; }
+function qTag(tag) { return qd().aufgaben.filter(a => a.tag === tag && !a.weg).sort((x, y) => (x.erledigt ? 1 : 0) - (y.erledigt ? 1 : 0) || (x.ord || 0) - (y.ord || 0)); }
+function qOrdNeu(tag, oben) { const L = qTag(tag).filter(a => !a.erledigt); if (!L.length) return 1; return oben ? Math.min(...L.map(a => a.ord || 0)) - 1 : Math.max(...L.map(a => a.ord || 0)) + 1; }
+function qUebertrag() {
+  const h = qHeute(); let n = 0;
+  for (const a of qd().aufgaben) if (!a.weg && !a.erledigt && a.tag && a.tag < h) { a.tag = h; a.ord = qOrdNeu(h, false); a.uebertragen = (a.uebertragen || 0) + 1; n++; }
+  return n;
+}
+function qProtokoll(aufgabe, von, bis) {
+  if (bis - von < 30e3) return; const a = qd().aufgaben.find(x => x.id === aufgabe), log = qd().log;
+  const letzter = log.filter(l => l.aufgabe === aufgabe).sort((x, y) => y.bis - x.bis)[0];
+  if (letzter && von - letzter.bis < 10 * 60e3 && ymd(new Date(letzter.von)) === ymd(new Date(von))) letzter.bis = bis;
+  else log.push({ id: rid(), aufgabe, quest: a ? a.quest || null : null, titel: a ? a.titel : "", von, bis });
+  if (log.length > 5000) log.splice(0, log.length - 5000);
+}
+function qStop() { const d = qd(), L = d.lauf; if (!L) return; if (!L.pause) qProtokoll(L.aufgabe, L.start, Date.now()); d.lauf = null; }
+function qStart(id) { const d = qd(), L = d.lauf; if (L && L.aufgabe === id) { if (L.pause) { L.pause = false; L.start = Date.now(); } return; } qStop(); d.lauf = { aufgabe: id, start: Date.now(), pause: false }; }
+function qPause() { const L = qd().lauf; if (!L) return; if (L.pause) { L.pause = false; L.start = Date.now(); } else { qProtokoll(L.aufgabe, L.start, Date.now()); L.pause = true; } }
+function qWoche(ws) {
+  const von = +ws, bis = +addDays(ws, 7), tage = Array.from({ length: 7 }, () => ({ quest: 0, anderes: 0 })), jeQuest = {};
+  const L = qd().lauf, eintraege = [...qd().log]; if (L && !L.pause) { const a = qd().aufgaben.find(x => x.id === L.aufgabe); eintraege.push({ aufgabe: L.aufgabe, quest: a ? a.quest : null, von: L.start, bis: Date.now() }); }
+  for (const l of eintraege) { if (l.bis <= von || l.von >= bis) continue; const ms = Math.min(l.bis, bis) - Math.max(l.von, von), t = Math.min(6, Math.max(0, Math.floor((Math.max(l.von, von) - von) / 864e5))), q = qQuest(l.quest) ? l.quest : null;
+    if (q) { tage[t].quest += ms; jeQuest[q] = (jeQuest[q] || 0) + ms; } else tage[t].anderes += ms; }
+  const quest = tage.reduce((s, t) => s + t.quest, 0), anderes = tage.reduce((s, t) => s + t.anderes, 0), ziel = qQuests().reduce((s, q) => s + (+q.ziel || 0), 0) * 3600e3;
+  return { tage, jeQuest, quest, anderes, ziel };
+}
+function qNav() {
+  const n = $("#qnav"); if (!n) return;
+  n.innerHTML = QANSICHTEN.map(([k, t]) => `<button class="qtab${Q.ansicht === k ? " an" : ""}" data-act="qAnsicht" data-v="${k}" aria-pressed="${Q.ansicht === k}">${t}</button>`).join("") + `<button class="qtab qfok" data-act="qFokusAuf" title="Fokus (F)">Fokus</button>`;
+  $("#kalLayout").hidden = Q.ansicht !== "kalender"; $("#qview").hidden = Q.ansicht === "kalender";
+  for (const sel of ['[data-act="resuggest"]', '[data-act="replan"]', '#acceptAll']) { const b = document.querySelector(sel); if (b) b.hidden = Q.ansicht !== "kalender"; }
+}
+function qChip(a) { const q = qQuest(a.quest); return `<span class="qchip"><i style="background:${q ? q.farbe : "var(--muted)"}"></i>${esc(q ? q.name : "Anderes")}</span>`; }
+function qKarte(a, kurz) {
+  const L = qd().lauf, laeuft = L && L.aufgabe === a.id && !L.pause, ms = qZeit(a.id);
+  return `<div class="qkarte${a.erledigt ? " fertig" : ""}${laeuft ? " laeuft" : ""}" style="--q:${qFarbe(a)}" data-id="${a.id}">
+    <div class="qtitel">${esc(a.titel)}</div>
+    <div class="qzeile"><button class="qhaken" data-act="qHaken" data-id="${a.id}" aria-label="${a.erledigt ? "Wieder öffnen" : "Erledigt"}">✓</button>${qChip(a)}${ms > 30e3 || laeuft ? `<span class="qdauer" data-lauf="${laeuft ? a.id : ""}">${laeuft ? qUhr(ms) : qMinTxt(ms / 60000) + (ms >= 3600e3 ? " h" : "")}</span>` : ""}
+      ${a.erledigt ? "" : `<button class="qplay" data-act="qStartBtn" data-id="${a.id}" aria-label="${laeuft ? "Pause" : "Starten"}">${laeuft ? "❚❚" : "▶"}</button>`}
+      <span class="qmehr">${kurz ? `<button data-act="qTagWeg" data-id="${a.id}" data-d="-1" aria-label="Einen Tag früher">‹</button><button data-act="qTagWeg" data-id="${a.id}" data-d="1" aria-label="Einen Tag später">›</button>` : `<button data-act="qOrd" data-id="${a.id}" data-d="-1" aria-label="Nach oben">↑</button><button data-act="qOrd" data-id="${a.id}" data-d="1" aria-label="Nach unten">↓</button><button data-act="qTagWeg" data-id="${a.id}" data-d="1" aria-label="Auf morgen">Morgen</button>`}<button data-act="qBearb" data-id="${a.id}" aria-label="Bearbeiten">…</button></span></div></div>`;
+}
+function qNeuForm(tag, kurz) {
+  const opt = qQuests().map(q => `<option value="${q.id}">${esc(q.name)}</option>`).join("") + `<option value="">Anderes</option>`;
+  return `<form class="qneu${kurz ? " kurz" : ""}" data-form="qneu" data-tag="${tag}"><input name="t" placeholder="${kurz ? "Aufgabe …" : "Aufgabe hinzufügen …"}" autocomplete="off" aria-label="Neue Aufgabe">${kurz ? "" : `<select name="q" aria-label="Quest">${opt}</select>`}<button class="btn quiet" name="wo" value="oben" title="Oben einreihen">↑ Oben</button>${kurz ? "" : `<button class="btn quiet" name="wo" value="unten" title="Unten einreihen">↓ Unten</button>`}</form>`;
+}
+function qZeitleiste(tag) {
+  const d = ymdToDate(tag), H = [6, 24], h = 30, top = m => ((m - H[0] * 60) / 60) * h;
+  const evs = (S.events || []).filter(e => !e.allDay && ymd(e.start) === tag);
+  const logs = qd().log.filter(l => ymd(new Date(l.von)) === tag); const L = qd().lauf; if (L && !L.pause && ymd(new Date(L.start)) === tag) logs.push({ aufgabe: L.aufgabe, quest: (qd().aufgaben.find(a => a.id === L.aufgabe) || {}).quest, von: L.start, bis: Date.now(), titel: (qd().aufgaben.find(a => a.id === L.aufgabe) || {}).titel, live: true });
+  const blk = (s, e, cls, farbe, titel) => { const a = Math.max(top(s), 0), b = Math.min(top(e), (H[1] - H[0]) * h); return b <= a ? "" : `<div class="qblk ${cls}" style="top:${a}px;height:${Math.max(b - a, 6)}px;--q:${farbe}"><span>${esc(titel)}</span></div>`; };
+  const now = new Date(), jetzt = ymd(now) === tag ? `<div class="qjetzt" style="top:${top(minOfDay(now))}px"></div>` : "";
+  return `<div class="qleiste" style="height:${(H[1] - H[0]) * h}px">${Array.from({ length: H[1] - H[0] }, (_, i) => `<div class="qstd" style="top:${i * h}px">${pad(H[0] + i)}:00</div>`).join("")}
+    ${evs.map(e => blk(minOfDay(e.start), minOfDay(e.end) || 1440, "fest", e.type ? colorVar(e.type) : "var(--muted)", cleanTitle(e.title))).join("")}
+    ${logs.map(l => { const q = qQuest(l.quest); return blk(minOfDay(new Date(l.von)), minOfDay(new Date(l.bis)), "log" + (l.live ? " live" : ""), q ? q.farbe : "var(--muted)", ((qAufgabe(l.aufgabe) || {}).titel) || l.titel || "Arbeit"); }).join("")}${jetzt}</div>`;
+}
+function qHeuteHtml() {
+  const tag = qHeute(), L = qTag(tag), istQ = a => !!qQuest(a.quest) && !qQuest(a.quest).archiv, qa = L.filter(istQ), an = L.filter(a => !istQ(a));
+  const w = qWoche(mondayOf(new Date())), heuteMs = w.tage[(new Date().getDay() + 6) % 7].quest, pct = w.ziel ? Math.min(100, Math.round(w.quest / w.ziel * 100)) : 0;
+  const leer = !qQuests().length ? `<div class="qhinweis">Lege unter <button class="btn quiet" data-act="qAnsicht" data-v="quests">Quests</button> deine großen Ziele an. Aufgaben, die zu einem Ziel gehören, stehen dann oben; alles andere unter „Anderes“.</div>` : "";
+  return `<div class="qkopf"><h2>${dayName(new Date())}</h2><div class="qsum"><div><b>${qStd(heuteMs)}</b> heute</div><div class="qbar" title="${qStd(w.quest)} von ${qStd(w.ziel)} in dieser Woche"><i style="width:${pct}%"></i></div><small>${qStd(w.quest)}${w.ziel ? " von " + qStd(w.ziel) : ""} diese Woche</small></div></div>
+  <div class="qheute"><div class="qliste">${leer}<div class="qabschn">Quest-Arbeit</div>${qNeuForm(tag)}${qa.map(a => qKarte(a)).join("") || `<p class="qleer">Noch nichts für heute. Was bringt eine deiner Quests heute am meisten voran?</p>`}
+    <details class="qanderes"${Q.andereAuf ? " open" : ""}><summary data-act="qAndere">Anderes${an.length ? ` (${an.filter(a => !a.erledigt).length} offen)` : ""}</summary>${an.map(a => qKarte(a)).join("") || `<p class="qleer">Nichts.</p>`}</details></div>
+    <div class="qzeit"><div class="qabschn">Tag</div>${qZeitleiste(tag)}</div></div>`;
+}
+function qWocheHtml() {
+  const ws = S.weekStart, h = qHeute();
+  return `<div class="qkopf"><h2>Woche planen</h2><p class="qsub">Aufgaben auf Tage verteilen, nicht auf Stunden. Die Reihenfolge entscheidest du im Tag.</p></div><div class="qwoche">${Array.from({ length: 7 }, (_, i) => { const d = addDays(ws, i), t = ymd(d), L = qTag(t);
+    return `<div class="qtagsp${t === h ? " heute" : ""}${t < h ? " vorbei" : ""}"><div class="qtagkopf">${DSHORT[i]} <b>${d.getDate()}</b></div>${t >= h ? qNeuForm(t, true) : ""}${L.map(a => qKarte(a, true)).join("")}</div>`; }).join("")}</div>`;
+}
+function qRueckHtml() {
+  const w = qWoche(S.weekStart), max = Math.max(3600e3, ...w.tage.map(t => t.quest)), gesamt = w.quest + w.anderes, anteil = gesamt >= 60e3 ? Math.round(w.quest / gesamt * 100) : 0, ht = (new Date().getDay() + 6) % 7, tageBisher = +mondayOf(new Date()) === +S.weekStart ? ht + 1 : 7;
+  const qs = qQuests().map(q => ({ q, ms: w.jeQuest[q.id] || 0 })).sort((a, b) => b.ms - a.ms), qmax = Math.max(3600e3, ...qs.map(x => Math.max(x.ms, (+x.q.ziel || 0) * 3600e3)));
+  return `<div class="qkopf"><h2>Wochenrückblick</h2><p class="qsub">Wie viel deiner Woche deine Quests vorangebracht hat. ${esc(weekRangeText())}</p></div>
+  <div class="qkacheln"><div class="qkachel"><small>Quest-Stunden</small><b class="gold">${qStd(w.quest)}</b>${w.ziel ? `<span>von ${qStd(w.ziel)} · ${Math.round(w.quest / w.ziel * 100)} %</span>` : `<span>Wochenziele unter Quests eintragen</span>`}</div><div class="qkachel"><small>Schnitt je Tag</small><b>${qStd(w.quest / tageBisher)}</b><span>Quest-Arbeit</span></div><div class="qkachel"><small>Quest-Arbeit gegen Anderes</small><b>${gesamt >= 60e3 ? anteil + " %" : "–"}</b><span>${qStd(w.quest)} gegen ${qStd(w.anderes)}</span></div></div>
+  <div class="qrueck"><div class="qkachel"><small>Quest-Stunden je Tag</small><div class="qsaeulen">${w.tage.map((t, i) => `<div class="qsaeule${i === ht && tageBisher <= 7 && +mondayOf(new Date()) === +S.weekStart ? " heute" : ""}"><span>${qStd(t.quest)}</span><i style="height:${Math.round(t.quest / max * 100)}%"></i><em>${DSHORT[i]}</em></div>`).join("")}</div></div>
+    <div class="qkachel"><small>Stunden je Quest</small>${qs.map(x => `<div class="qjeq"><span><i style="background:${x.q.farbe}"></i>${esc(x.q.name)}</span><div class="qjeqbar"><b style="width:${Math.round(x.ms / qmax * 100)}%;background:${x.q.farbe}"></b>${x.q.ziel ? `<u style="left:${Math.round(x.q.ziel * 3600e3 / qmax * 100)}%" title="Ziel ${x.q.ziel} h"></u>` : ""}</div><em>${qStd(x.ms)}${x.q.ziel ? " / " + x.q.ziel + " h" : ""}</em></div>`).join("") || `<p class="qleer">Noch keine Quests.</p>`}
+      <small style="margin-top:14px">Quest-Arbeit gegen Anderes</small><div class="qquote"><b style="width:${anteil}%"></b></div></div></div>
+  <p class="qsub">Fürs Wochenritual am Sonntag: Was lief gut, was nicht, warum? Passt der Alltag zu den Zielen, oder müssen die Ziele sich ändern?</p>`;
+}
+function qQuestsHtml() {
+  const w = qWoche(mondayOf(new Date()));
+  return `<div class="qkopf"><h2>Quests</h2><p class="qsub">Deine großen Ziele, von oben nach unten: Wofür? Was davon dieses Jahr, dieses Quartal, diese Woche? Jede Aufgabe gehört zu einer Quest oder zu „Anderes“.</p></div>
+  <div class="qqliste">${qQuests().map(q => `<form class="qquest" data-form="qquest" data-id="${q.id}" style="--q:${q.farbe}"><div class="qqkopf"><input name="name" value="${esc(q.name)}" aria-label="Name der Quest"><span class="qqstd">${qStd(w.jeQuest[q.id] || 0)} diese Woche</span></div>
+    <label>Wofür<input name="wofuer" value="${esc(q.wofuer || "")}" placeholder="Was bringt dich das im Leben weiter?"></label><div class="qqzeile"><label>Wochenziel<input name="ziel" type="number" min="0" max="80" step="0.5" value="${+q.ziel || 0}"> h</label>
+    <span class="qfarben">${QFARBEN.map(f => `<button type="button" data-act="qFarbe" data-id="${q.id}" data-f="${f}" style="background:${f}"${f === q.farbe ? ' aria-pressed="true"' : ""} aria-label="Farbe"></button>`).join("")}</span><button class="btn quiet" type="submit">Sichern</button><button class="btn quiet" type="button" data-act="qQuestWeg" data-id="${q.id}">Abschließen</button></div></form>`).join("")}
+  <form class="qquest neu" data-form="qquestneu"><div class="qqkopf"><input name="name" placeholder="Neue Quest, etwa „Abschluss mit Top-Schnitt“" aria-label="Neue Quest"></div><div class="qqzeile"><label>Wochenziel<input name="ziel" type="number" min="0" max="80" step="0.5" value="5"> h</label><button class="btn primary" type="submit">Anlegen</button></div></form></div>
+  ${qd().quests.some(q => q.archiv) ? `<p class="qsub">Abgeschlossen: ${qd().quests.filter(q => q.archiv).map(q => esc(q.name)).join(", ")}</p>` : ""}`;
+}
+function qFokusHtml() {
+  const L = qd().lauf, offen = qTag(qHeute()).filter(a => !a.erledigt), a = (L && qd().aufgaben.find(x => x.id === L.aufgabe)) || offen[0];
+  if (!a) return `<div class="qfkopf"><span>Fokus</span><button class="btn quiet" data-act="qFokusZu" aria-label="Zurück">←</button></div><div class="qfmitte"><h3>Für heute ist nichts mehr offen.</h3><p class="qsub">Erledigt ist erledigt. Neue Aufgaben legst du unter Heute an.</p></div>`;
+  const ms = qZeit(a.id), laeuft = L && L.aufgabe === a.id && !L.pause, pausiert = L && L.aufgabe === a.id && L.pause, q = qQuest(a.quest), weiter = offen.filter(x => x.id !== a.id).length;
+  return `<div class="qfkopf"><span>Fokus · ${esc(q ? q.name : "Anderes")}</span><button class="btn quiet" data-act="qFokusZu" aria-label="Zurück">← Zurück</button></div>
+  <div class="qfmitte">${qChip(a)}<h3>${esc(a.titel)}</h3><div class="qfuhr" id="qfuhr">${qUhr(ms)}</div><div class="qfstand">${laeuft ? "läuft" : pausiert ? "pausiert" : "bereit"}</div>
+    <div class="qfknoepfe">${laeuft ? `<button class="btn" data-act="qFokusPause">❚❚ Pause</button>` : `<button class="btn" data-act="qFokusStart" data-id="${a.id}">▶ ${pausiert ? "Weiter" : "Start"}</button>`}<button class="btn primary" data-act="qFokusFertig" data-id="${a.id}">✓ Erledigt</button></div>
+    <textarea class="qfnotiz" data-id="${a.id}" placeholder="Notizen zur Aufgabe …" aria-label="Notizen">${esc(a.notiz || "")}</textarea><p class="qsub">${weiter ? `Danach noch ${weiter} offen. Erledigt holt die nächste Aufgabe.` : "Das ist die letzte offene Aufgabe für heute."}</p></div>`;
+}
+function qRender() {
+  if (!S.storeLoaded) { $("#qview").innerHTML = `<p class="qleer">Cursus lädt …</p>`; return; }
+  if (qUebertrag()) persist();
+  const v = Q.ansicht; $("#qview").innerHTML = v === "woche" ? qWocheHtml() : v === "rueckblick" ? qRueckHtml() : v === "quests" ? qQuestsHtml() : qHeuteHtml();
+  if (!$("#qfokus").hidden) $("#qfokus").innerHTML = qFokusHtml();
+  qTicker();
+}
+function qTicker() {
+  clearInterval(Q.ticker); const L = qd().lauf; if (!L || L.pause) return;
+  Q.ticker = setInterval(() => { const ms = qZeit(L.aufgabe); document.querySelectorAll(`[data-lauf="${L.aufgabe}"]`).forEach(x => { x.textContent = qUhr(ms); }); const u = $("#qfuhr"); if (u && !$("#qfokus").hidden) u.textContent = qUhr(ms); }, 1000);
+}
+const qSpeichern = () => { persist(); qRender(); };
+const qAufgabe = id => qd().aufgaben.find(a => a.id === id);
+const QA = {
+  qAnsicht(el) { Q.ansicht = el.dataset.v; try { localStorage.setItem("cursus.ansicht", Q.ansicht); } catch (_) {} render(); },
+  qAndere() { Q.andereAuf = !Q.andereAuf; qRender(); },
+  qHaken(el) { const a = qAufgabe(el.dataset.id); if (!a) return; if (!a.erledigt) { const L = qd().lauf; if (L && L.aufgabe === a.id) qStop(); a.erledigt = Date.now(); } else { a.erledigt = 0; a.ord = qOrdNeu(a.tag, false); } qSpeichern(); },
+  qStartBtn(el) { const L = qd().lauf; if (L && L.aufgabe === el.dataset.id && !L.pause) qPause(); else qStart(el.dataset.id); qSpeichern(); },
+  qOrd(el) { const a = qAufgabe(el.dataset.id); if (!a) return; const L = qTag(a.tag).filter(x => !x.erledigt), i = L.indexOf(a), j = i + (+el.dataset.d); if (j < 0 || j >= L.length) return; const t = L[j].ord; L[j].ord = a.ord; a.ord = t; if (a.ord === L[j].ord) a.ord += +el.dataset.d * 0.5; qSpeichern(); },
+  qTagWeg(el) { const a = qAufgabe(el.dataset.id); if (!a) return; const neu = ymd(addDays(ymdToDate(a.tag), +el.dataset.d)); if (neu < qHeute()) return toast("In die Vergangenheit verschiebt Cursus nichts."); a.tag = neu; a.ord = qOrdNeu(neu, false); qSpeichern(); },
+  qBearb(el) { const a = qAufgabe(el.dataset.id); if (!a) return; const opt = qQuests().map(q => `<option value="${q.id}"${q.id === a.quest ? " selected" : ""}>${esc(q.name)}</option>`).join("") + `<option value=""${!qQuest(a.quest) ? " selected" : ""}>Anderes</option>`;
+    openSheet(`<h3>Aufgabe</h3><form data-form="qbearb" data-id="${a.id}"><label class="fl">Titel<input name="titel" value="${esc(a.titel)}"></label><label class="fl">Quest<select name="quest">${opt}</select></label><label class="fl">Tag<input name="tag" type="date" value="${a.tag}"></label><label class="fl">Notizen<textarea name="notiz" rows="4">${esc(a.notiz || "")}</textarea></label><label class="fl">Arbeit nachtragen (Minuten)<input name="nach" type="number" min="0" max="600" value="0"></label><div class="acts"><button class="btn danger" type="button" data-act="qLoeschen" data-id="${a.id}">Löschen</button><button class="btn primary" type="submit">Sichern</button></div></form>`, "qbearb"); },
+  qLoeschen(el) { const a = qAufgabe(el.dataset.id); if (!a) return; const L = qd().lauf; if (L && L.aufgabe === a.id) qStop(); a.weg = Date.now(); closeSheet(); qSpeichern(); toast("Aufgabe gelöscht; die erfasste Zeit bleibt im Protokoll."); },
+  qFarbe(el) { const q = qQuest(el.dataset.id); if (!q) return; q.farbe = el.dataset.f; qSpeichern(); },
+  qQuestWeg(el) { const q = qQuest(el.dataset.id); if (!q) return; if (!confirm(`„${q.name}“ abschließen? Die Stunden bleiben im Rückblick, neue Aufgaben gehen dann zu „Anderes“.`)) return; q.archiv = Date.now(); qSpeichern(); },
+  qFokusAuf() { $("#qfokus").hidden = false; $("#qfokus").innerHTML = qFokusHtml(); qTicker(); },
+  qFokusZu() { $("#qfokus").hidden = true; render(); },
+  qFokusStart(el) { qStart(el.dataset.id); qSpeichern(); },
+  qFokusPause() { qPause(); qSpeichern(); },
+  qFokusFertig(el) { const a = qAufgabe(el.dataset.id); if (!a) return; const L = qd().lauf; if (L && L.aufgabe === a.id) qStop(); a.erledigt = Date.now(); const n = qTag(qHeute()).find(x => !x.erledigt); if (n) qStart(n.id); qSpeichern(); toast(n ? "Erledigt. Weiter mit: " + n.titel : "Erledigt. Für heute ist alles abgehakt."); }
+};
+function qFormular(f) {
+  const k = f.dataset.form;
+  if (k === "qneu") { const t = f.elements.t.value.trim(); if (!t) return true; const tag = f.dataset.tag || qHeute(), q = f.elements.q ? f.elements.q.value : (Q.letzteQuest || ""), oben = f.dataset.wo === "oben"; delete f.dataset.wo;
+    if (f.elements.q) Q.letzteQuest = q;
+    qd().aufgaben.push({ id: rid(), titel: t.slice(0, 200), quest: qQuest(q) ? q : null, tag, ord: qOrdNeu(tag, oben), at: Date.now() }); f.elements.t.value = ""; qSpeichern(); setTimeout(() => { const x = document.querySelector(`form[data-form="qneu"][data-tag="${tag}"] input[name="t"]`); if (x) x.focus(); }, 30); return true; }
+  if (k === "qquestneu") { const n = f.elements.name.value.trim(); if (!n) return true; const ben = new Set(qQuests().map(q => q.farbe)); qd().quests.push({ id: rid(), name: n.slice(0, 80), ziel: Math.max(0, +f.elements.ziel.value || 0), farbe: QFARBEN.find(x => !ben.has(x)) || QFARBEN[qd().quests.length % QFARBEN.length], wofuer: "", at: Date.now() }); qSpeichern(); return true; }
+  if (k === "qquest") { const q = qQuest(f.dataset.id); if (!q) return true; q.name = f.elements.name.value.trim().slice(0, 80) || q.name; q.ziel = Math.max(0, +f.elements.ziel.value || 0); q.wofuer = f.elements.wofuer.value.trim().slice(0, 240); qSpeichern(); toast("Quest gesichert."); return true; }
+  if (k === "qbearb") { const a = qAufgabe(f.dataset.id); if (!a) return true; a.titel = f.elements.titel.value.trim().slice(0, 200) || a.titel; a.quest = f.elements.quest.value || null; const tag = f.elements.tag.value; if (tag && tag !== a.tag) { a.tag = tag; a.ord = qOrdNeu(tag, false); } a.notiz = f.elements.notiz.value.slice(0, 4000);
+    const nach = Math.min(600, Math.max(0, +f.elements.nach.value || 0)); if (nach) { const bis = Date.now(); qd().log.push({ id: rid(), aufgabe: a.id, quest: a.quest, titel: a.titel, von: bis - nach * 60e3, bis, nachgetragen: true }); } closeSheet(); qSpeichern(); return true; }
+  return false;
+}
+document.addEventListener("input", e => { const t = e.target.closest(".qfnotiz"); if (!t) return; const a = qAufgabe(t.dataset.id); if (!a) return; a.notiz = t.value.slice(0, 4000); clearTimeout(Q.notizUhr); Q.notizUhr = setTimeout(persist, 800); });
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input,textarea,select,[contenteditable]") || S.sheet) { if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && !$("#qfokus").hidden) { const b = document.querySelector('[data-act="qFokusFertig"]'); if (b) { e.preventDefault(); QA.qFokusFertig(b); } } return; }
+  if (e.key === "f" || e.key === "F") { e.preventDefault(); if ($("#qfokus").hidden) QA.qFokusAuf(); else QA.qFokusZu(); }
+  else if (e.key === "n" || e.key === "N") { if (Q.ansicht !== "heute") QA.qAnsicht({ dataset: { v: "heute" } }); setTimeout(() => { const x = document.querySelector('form[data-form="qneu"] input[name="t"]'); if (x) { e.preventDefault(); x.focus(); } }, 30); }
+  else if (e.key === "Escape" && !$("#qfokus").hidden) QA.qFokusZu();
+  else if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && !$("#qfokus").hidden) { const b = document.querySelector('[data-act="qFokusFertig"]'); if (b) QA.qFokusFertig(b); }
+});
+document.addEventListener("click", e => { const b = e.target.closest('form[data-form="qneu"] button[name="wo"]'); if (b) b.form.dataset.wo = b.value; }, true);
+
 const A = {
   sideTab(el) { S.sideTab = el.dataset.t; try { localStorage.setItem("tagwerk.sideTab", S.sideTab); } catch (_) {} renderSide(); },
   syncSheet() {
@@ -1877,6 +2138,7 @@ function normalizeYt(raw) {
   return { id, url: `https://www.youtube.com/watch?v=${id}${t ? `&t=${t[1]}s` : ""}` };
 }
 
+Object.assign(A, QA);
 document.addEventListener("click", e => {
   const a = e.target.closest("[data-act]");
   if (a && A[a.dataset.act]) { e.preventDefault(); A[a.dataset.act](a, e); return; }
@@ -1894,6 +2156,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && S.sheet) c
 document.addEventListener("submit", e => {
   const f = e.target.closest("[data-form]"); if (!f) return;
   e.preventDefault();
+  if (qFormular(f)) return;
   if (f.dataset.form === "yt") {
     const n = normalizeYt($("#yt-url").value);
     if (!n) { toast("Das sieht nicht nach einem YouTube-Link aus."); return; }
