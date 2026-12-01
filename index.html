@@ -2036,8 +2036,8 @@ async function showLibrary() {
   const istTr = (n) => /^transkripte$/i.test(String(n.title || '').trim()), reihe = [...nbs.filter(n => !istTr(n)), ...nbs.filter(istTr)];
   // In Daimonion führt von hier ein Knopf zu Aufnahme und Mitschriften (seit XL): im Rahmen (iPad, Handy) per Nachricht, im Fenster als eigener Reiter.
   const D = document.documentElement, imRahmen = D.hasAttribute('data-in-daimonion') && window.parent !== window, imFenster = D.getAttribute('data-daimonion-fenster') || '', inDaim = imRahmen || !!imFenster;
-  const trTeil = () => { const k = document.createElement('h2'); k.className = 'lib-teil'; const s = document.createElement('span'); s.textContent = 'Transkripte'; k.appendChild(s);
-    if (inDaim) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'Aufnahme und Mitschriften'; b.onclick = () => { if (imRahmen) window.parent.postMessage({ daimonion: 'schule' }, location.origin); else window.open(imFenster); }; k.appendChild(b); }
+  const trTeil = () => { const k = document.createElement('h2'); k.className = 'lib-teil'; const s = document.createElement('span'); s.textContent = window.__PUBLICA__ ? 'Schule' : 'Transkripte'; k.appendChild(s);
+    if (inDaim) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = window.__PUBLICA__ ? 'Fächer, Tests und Dokumente' : 'Aufnahme und Mitschriften'; b.onclick = () => { if (imRahmen) window.parent.postMessage({ daimonion: 'schule' }, location.origin); else window.open(imFenster); }; k.appendChild(b); }
     grid.appendChild(k); };
   let trKopf = false;
   if (inDaim) { grid.hidden = false; $('emptyState').hidden = true; }
