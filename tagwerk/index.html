@@ -291,7 +291,7 @@ input[type="number"] { font-family: var(--f-mono); font-variant-numeric: tabular
 .qchip { display: inline-flex; align-items: center; gap: 5px; } .qchip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 .qdauer { font-variant-numeric: tabular-nums; }
 .qplay { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: none; color: inherit; cursor: pointer; font-size: 11px; }
-.qkarte.laeuft .qplay { background: var(--accent); border-color: var(--accent); color: #fff; }
+.qkarte.laeuft .qplay { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .qmehr { display: inline-flex; gap: 2px; } .qmehr button { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 2px 6px; border-radius: 6px; font: inherit; font-size: 12px; }
 .qmehr button:hover { background: var(--line); color: inherit; }
 .qkarte .qmehr { opacity: 0; transition: opacity .12s; } .qkarte:hover .qmehr, .qkarte:focus-within .qmehr { opacity: 1; }
@@ -307,7 +307,7 @@ input[type="number"] { font-family: var(--f-mono); font-variant-numeric: tabular
 .qblk { position: absolute; left: 6px; right: 4px; border-radius: 6px; padding: 2px 8px; font-size: 12px; overflow: hidden; }
 .qblk span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .qblk.fest { background: color-mix(in srgb, var(--q) 22%, transparent); border-left: 3px solid var(--q); color: var(--muted); right: 50%; }
-.qblk.log { left: 52%; background: color-mix(in srgb, var(--q) 70%, transparent); color: #fff; }
+.qblk.log { left: 52%; background: var(--q); color: #1d1e21; font-weight: 500; }
 .qblk.live { outline: 1px dashed #fff8; }
 .qjetzt { position: absolute; left: 0; right: 0; height: 0; border-top: 2px solid var(--accent); }
 .qwoche { display: grid; grid-template-columns: repeat(7, minmax(150px, 1fr)); gap: 10px; overflow-x: auto; padding-bottom: 8px; }
@@ -1674,10 +1674,11 @@ async function guarded(fn) {
    Aufgaben hängen an einem Tag und haben eine Reihenfolge, keine Uhrzeit. Eine Quest ist ein großes Ziel mit Farbe und Wochenziel in Stunden.
    Gemessen wird Input (erfasste Zeit), nicht Output. Es läuft immer nur ein Timer; Pausen unter 10 Minuten verschmelzen zu einem Block. */
 const Q = { ansicht: (() => { try { return localStorage.getItem("cursus.ansicht") || "heute"; } catch (_) { return "heute"; } })(), andereAuf: false, ticker: null, fokusNotiz: "" };
-const QFARBEN = ["#c86b6b", "#d9a64e", "#8fb36a", "#6aa6b3", "#8b6cef", "#c67bb0", "#7b86b3", "#b98a5e"];
+// Nur Farben aus der Aude-Palette (Davids Vorgabe 1.12.2026): Lila hell bis tief für Denkarbeit, Silber und Stahl, Bernstein als Gegenfarbe.
+const QFARBEN = ["#8b6cef", "#b39cf8", "#6a52d1", "#d6cbff", "#b9b5c6", "#7f8691", "#d9b77c", "#f0b54a"];
 const QTYPEN = ["lern", "fokus", "gym", "va", "vb", "yt", "sach", "abend", "gt", "bib"];
 const QANSICHTEN = [["heute", "Heute"], ["woche", "Woche"], ["kalender", "Kalender"], ["rueckblick", "Rückblick"], ["quests", "Scopi"]];
-const qd = () => { if (!S.store.quest) S.store.quest = { quests: [], aufgaben: [], log: [], lauf: null }; const d = S.store.quest; for (const k of ["quests", "aufgaben", "log"]) if (!Array.isArray(d[k])) d[k] = []; return d; };
+const qd = () => { if (!S.store.quest) S.store.quest = { quests: [], aufgaben: [], log: [], lauf: null }; const d = S.store.quest; for (const k of ["quests", "aufgaben", "log"]) if (!Array.isArray(d[k])) d[k] = []; d.quests.forEach((q, i) => { if (!QFARBEN.includes(q.farbe)) q.farbe = QFARBEN[i % QFARBEN.length]; }); return d; };
 const qQuests = () => qd().quests.filter(x => !x.archiv);
 const qQuest = id => id ? qd().quests.find(x => x.id === id) : null;
 const qFarbe = a => { const q = a && qQuest(a.quest); return q ? q.farbe : "var(--line)"; };
