@@ -1972,6 +1972,7 @@ use("db").then(db => {
   S.ref.onSnapshot(snap => {
     if (snap.metadata && snap.metadata.hasPendingWrites) return;
     S.store = snap.exists ? merge(clone(DEFAULT_STORE), clone(snap.data())) : clone(DEFAULT_STORE);
+    if (window.__PUBLICA__) { const lb = (S.store.settings || {}).labels || {}; for (const k of Object.keys(lb)) if (META[k] && lb[k]) META[k].label = String(lb[k]).slice(0, 40); }   // Blocknamen, die Aude bei der Einrichtung vergeben hat
     const first = !S.storeLoaded;
     S.storeLoaded = true; recompute(); render(); scheduleMirror();
     if (first && S.eventsLoaded && !S.pastChecked) loadWeek();
@@ -2000,7 +2001,7 @@ function cmdPrompt(text) {
   return `Du bist die Planungshilfe in Cursus, dem Wochenplaner ${window.__PUBLICA__ ? "des Nutzers" : "von David"}. Er tippt eine Änderung in einem Satz, oft knapp oder mit Tippfehlern. Führe sie mit den Werkzeugen direkt aus, ohne Rückfrage, außer der Wunsch ist wirklich unklar oder würde mehr als drei Blöcke löschen.
 
 Jetzt: ${DLONG[(now.getDay() + 6) % 7]}, ${ymd(now)}, ${hhmm(minOfDay(now))} Uhr, Zeitzone Europe/Berlin.
-${window.__PUBLICA__ ? `Regeln der Planung: Schule ${school}. ${s.buffer} min Pause zwischen Blöcken. Der letzte Block endet um ${s.dayEnd}. Wochenende ab ${s.weekendStart}. Blöcke in der Vergangenheit nicht verändern.` : `Regeln seiner Planung: Schule ${school}. Nach der Schule 30 min bis zu Hause. Fußweg Wohnung–Bibliothek 30 min (Mo–Sa), Bibliothek–Gym 15 min, Gym–Wohnung 30 min. Gym am liebsten direkt nach der Bibliothek, sonst davor. Höchstens eine Lernzeit pro Tag. 15 min Pause zwischen Blöcken. Der letzte Block endet um 23:00, danach Sekundärbuch. Wochenende ab 08:00. Blöcke in der Vergangenheit nicht verändern.`}
+${window.__PUBLICA__ ? `Regeln der Planung: Schule ${school}.${s.regeln ? " Eigene Regeln: " + s.regeln : ""} ${s.buffer} min Pause zwischen Blöcken. Der letzte Block endet um ${s.dayEnd}. Wochenende ab ${s.weekendStart}. Blöcke in der Vergangenheit nicht verändern.` : `Regeln seiner Planung: Schule ${school}. Nach der Schule 30 min bis zu Hause. Fußweg Wohnung–Bibliothek 30 min (Mo–Sa), Bibliothek–Gym 15 min, Gym–Wohnung 30 min. Gym am liebsten direkt nach der Bibliothek, sonst davor. Höchstens eine Lernzeit pro Tag. 15 min Pause zwischen Blöcken. Der letzte Block endet um 23:00, danach Sekundärbuch. Wochenende ab 08:00. Blöcke in der Vergangenheit nicht verändern.`}
 Blocktypen: ${types}. Für etwas ohne Typ (Abgabe, Arzt, Treffen) nimm typ "termin".
 Wenn du einen Block verschiebst und dadurch andere am selben Tag kollidieren, schieb die anderen mit, statt sie zu überlappen.
 Eine Hausaufgabe oder Erledigung mit Frist, aber ohne feste Uhrzeit, legst du mit add_task an; Cursus plant sie dann selbst ein.
