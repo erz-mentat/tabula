@@ -411,7 +411,7 @@ const META = {
   va: { label: "Vorlesung A", color: "7" }, vb: { label: "Lektüre", color: "1" },
   yt: { label: "YouTube", color: "4" }, sach: { label: "Primärbuch", color: "2" },
   abend: { label: "Sekundärbuch", color: "5" }, geb: { label: "Geburtstag", color: "11" },
-  test: { label: "Test", color: "11" }, gt: { label: "Spieltheorie", color: "8" }, task: { label: "Aufgabe", color: "11" }
+  test: { label: "Test", color: "11" }, gt: { label: "Wochenendprojekt", color: "8" }, task: { label: "Aufgabe", color: "11" }
 };
 /* Blöcke, die auch innerhalb der Bibliothekszeit laufen dürfen, und Höchstzahl pro Tag */
 const INNER = { gt: true, lern: true, va: true, vb: true, yt: true };
@@ -829,7 +829,7 @@ function computeSuggestions() {
     }
   }
 
-  /* Spieltheorie: Wochenendprojekt mit Vorrang am Wochenende, zuerst in die Bibliothekszeit.
+  /* Wochenendprojekt (bis 6.12.2026 Spieltheorie, danach Rechtsprojekt): Vorrang am Wochenende, zuerst in die Bibliothekszeit.
      Steht montags ein Test an, wird der Sonntagsblock auf eine Stunde gekürzt. */
   {
     const G = T.gt, wk = [days[5], days[6]], frames0 = d => d.busy.filter(b => b.type === "bib");
@@ -862,7 +862,7 @@ function computeSuggestions() {
     d.busy.push({ s: t, e: t + dur, pre: 0, post: 0 }); S.lunchAt[d.key] = [t, t + dur];
   }
 
-  /* Optionaler Spieltheorie-Block: hält am Wochenende Platz frei, wird aber nicht automatisch übernommen */
+  /* Optionaler Block des Wochenendprojekts: hält am Wochenende Platz frei, wird aber nicht automatisch übernommen */
   if (+T.gt.optional > 0 && S.gtPlaceOpt) {
     let opt = +T.gt.optional;
     for (const d of S.gtOptDays) { if (opt <= 0) break; if (d.i === 6 && S.gtMonTest) continue; if (S.gtPlaceOpt(d, true)) opt--; }
@@ -1088,7 +1088,7 @@ function planEntries() {
   }
   return days;
 }
-/* Kalendereinträge von YouTube, Spieltheorie und Vorlesungen an den aktuellen Plan angleichen: Titel und Links */
+/* Kalendereinträge von YouTube, Wochenendprojekt und Vorlesungen an den aktuellen Plan angleichen: Titel und Links */
 async function syncEvents() {
   if (S.syncingEv) return;
   S.syncingEv = true;
@@ -1131,7 +1131,7 @@ function summaryFor(type, lab) {
   if (type === "va" || type === "vb") return lab && lab.qtitle ? `${typeLabel(type)} · ${lab.qtitle}` : `${typeLabel(type)} · ${type === "vb" ? "Lektüre" : "Vorlesung"}`;
   if (type === "yt") return `YouTube · ${(lab && lab.title && lab.title !== "Liste leer") ? lab.title : "Video"}`;
   if (type === "task") return `Aufgabe · ${lab && lab.title ? lab.title : "Aufgabe"}`;
-  if (type === "gt") return `Spieltheorie · ${(lab && lab.title && lab.title !== "Plan leer") ? lab.title : "nächster Schritt"}`;
+  if (type === "gt") return `${META.gt.label} · ${(lab && lab.title && lab.title !== "Plan leer") ? lab.title : "nächster Schritt"}`;
   if (type === "sach") return b.sach ? `Primärbuch · ${b.sach}` : "Primärbuch";
   if (type === "abend") return b.abend ? `${META.abend.label} · ${b.abend}` : META.abend.label;
   if (type === "lern") { const ta = lab && lab.test; return ta ? `Lernzeit · ${ta.subject}` : "Lernzeit"; }
@@ -1293,7 +1293,7 @@ function blockText(type, lab, title, date, pair) {
   const b = S.store.books, W = S.store.settings.walk || {};
   if (type === "yt") return { t: lab ? lab.title : cleanTitle(title).replace(/^YouTube · /, ""), s: lab ? lab.sub : "" };
   if (type === "task") return { t: lab ? lab.title : cleanTitle(title).replace(/^Aufgabe · /, ""), s: lab ? lab.sub : "Aufgabe" };
-  if (type === "gt") return { t: "Spieltheorie", s: lab ? lab.title : cleanTitle(title).replace(/^Spieltheorie · /, "") };
+  if (type === "gt") return { t: META.gt.label, s: lab ? lab.title : cleanTitle(title).replace(/^(Spieltheorie|Wochenendprojekt) · /, "") };
   if (type === "va" || type === "vb") return { t: typeLabel(type), s: lab ? (lab.qtitle ? `${lab.qtitle} · ${lab.sub}` : lab.sub) : (type === "vb" ? "Lektüre" : "Vorlesung") };
   if (type === "sach") return { t: "Primärbuch", s: b.sach };
   if (type === "abend") return { t: META.abend.label, s: b.abend };
@@ -1477,7 +1477,7 @@ function renderSide() {
       <input type="text" id="yt-url" placeholder="YouTube-Link" autocomplete="off" aria-label="YouTube-Link">
       <div class="row"><input type="text" id="yt-title" placeholder="Titel" style="flex:1 1 150px" aria-label="Titel"><input type="number" id="yt-min" min="5" step="5" value="60" style="width:84px" aria-label="Länge in Minuten"><button class="btn" type="submit">Hinzufügen</button></div>
     </form>
-    <div class="eyebrow">Spieltheorie</div>${gtHtml()}
+    <div class="eyebrow">${META.gt.label}</div>${gtHtml()}
     <div class="eyebrow">Bücher</div>
     <div class="form" style="margin-top:0">
       <label class="fl" for="book-sach">Primärbuch<input type="text" id="book-sach" data-book="sach" value="${esc(st.books.sach)}" placeholder="Titel eintragen"></label>${st.books.sachNext ? `<p class="note" style="margin:0">Danach: ${esc(st.books.sachNext)} <button class="mini" style="width:auto;padding-inline:6px" data-act="nextBook">jetzt beginnen</button></p>` : ""}
