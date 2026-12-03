@@ -2402,4 +2402,24 @@ use("mcp").then(m => {
 })();
 </script>
 
+<script>
+// Rundgang (seit CCCXVII): beim ersten Öffnen ein kurzer Rundgang; der Baustein ist /rundgang.js, gleich für alle Seiten von Aude.
+function rgSeite(R) {
+  // Cursus läuft in Publica aus Aude selbst (/tabula/tagwerk/); nur dort kommt der Rundgang von selbst. Mit ?rundgang startet er immer.
+  const S = () => [
+    { ziel: "header.bar .nav", titel: "Cursus", text: "Cursus ist dein Wochenplan: Schule, Lernzeiten, Termine und Ziele. Mit den Pfeilen blätterst du durch die Wochen, <b>Heute</b> springt zurück." },
+    { ziel: "#qnav", titel: "Die Ansichten", text: "<b>Heute</b> zeigt, was ansteht, <b>Woche</b> und <b>Kalender</b> den Überblick, der <b>Rückblick</b> wie viel die Woche deine Ziele vorangebracht hat. Mit <kbd>F</kbd> gehst du in den Fokus.", demo: `<div class="rg-liste"><span>Heute</span><span>Woche</span><span>Kalender</span><span>Rückblick</span><span>Scopi</span></div>`, an: (d) => R.demo.reihum(d.querySelector(".rg-liste"), "span", 1000) },
+    { ziel: () => [...document.querySelectorAll("#qnav .qtab")].find((b) => b.textContent.trim() === "Scopi") || null, titel: "Scopi: deine großen Ziele", text: "Ein <b>Scopus</b> ist ein großes Ziel, etwa „Mathe-Klausur“ oder „Referat“. Aufgaben dazu stehen in Heute oben, und der Rückblick misst, wie weit du gekommen bist." },
+    { ziel: ["#qview .qneu", "#qview"], titel: "Schnell etwas hinzufügen", text: "Tippe eine Aufgabe ein und ordne sie einem Scopus zu. Oder sag es Aude im Gespräch: „Trag mir für Freitag Bio-Vokabeln ein.“", demo: `<span class="rg-tippen"></span>`, an: (d) => R.demo.tippen(d.querySelector(".rg-tippen"), ["Bio: Kapitel 4 wiederholen", "Referat: Gliederung"]) },
+    { ziel: ["#qview .qzeit", "#qview"], wenn: () => !!document.querySelector("#qview .qzeit"), titel: "Dein Tag", text: "Rechts läuft der Tag: Schule, Lernzeiten und Termine. Die Linie quer durch den Tag zeigt, wie spät es ist." },
+    { ziel: ["#acceptAll", "header.bar .acts"], titel: "Aude plant mit", text: "Aude schlägt Änderungen am Plan vor. Du siehst sie hier und übernimmst sie mit <b>Alle übernehmen</b>, oder lässt die Woche neu planen." },
+  ];
+  const immer = /[?&]rundgang\b/.test(location.search);
+  if (immer) R.start(S, { name: "cursus", bereich: "Cursus" }); else if (location.pathname.startsWith("/tabula/")) R.einmal("cursus", S, { bereich: "Cursus", ohneHaupt: true, warte: 1200 });
+}
+(function () { const los = (R) => { if (!R) return; rgSeite(R); };
+  if (window.Rundgang) return los(window.Rundgang);
+  fetch(new URL("../rundgang.js", location.href).href, { credentials: "same-origin" }).then((q) => q.ok ? q.text() : null).then((t) => { if (!t) return; const sc = document.createElement("script"); sc.textContent = t; document.head.appendChild(sc); los(window.Rundgang); }).catch(() => {});
+})();
+</script>
 </body></html>

@@ -306,7 +306,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
       <header class="lib-head">
         <div>
           <h1 class="wordmark">Tabula <em>Notizbücher</em></h1>
-          <p class="lib-sub">Seiten von A4 bis A1 für Stift und Marker, gespeichert auf diesem Gerät. <span style="opacity:.6">Version LVI</span></p>
+          <p class="lib-sub">Seiten von A4 bis A1 für Stift und Marker, gespeichert auf diesem Gerät. <span style="opacity:.6">Version LVII</span></p>
         </div>
         <div class="lib-actions">
           <button class="btn primary" id="newNbBtn" type="button"><svg class="i"><use href="#i-plus"/></svg>Neues Notizbuch</button>
@@ -3806,5 +3806,28 @@ boot();
 })();
 </script>
 
+<script>
+// Rundgang (seit CCCXVII): beim ersten Öffnen ein kurzer Rundgang; der Baustein ist /rundgang.js, gleich für alle Seiten von Aude.
+function rgSeite(R) {
+  // Tabula läuft in Publica aus Aude selbst (/tabula/); nur dort kommt der Rundgang von selbst. Mit ?rundgang startet er immer.
+  const imHeft = () => { const e = document.querySelector("#editor"); return !!(e && !e.hidden); };
+  let geoeffnet = false;
+  const S = () => [
+    { ziel: ["#nbGrid", "#library"], wenn: () => !imHeft() || geoeffnet, titel: "Tabula", text: "Tabula ist dein Notizbuch zum Schreiben und Zeichnen, am besten mit Stift auf dem iPad. Jedes Heft hat Seiten, wie ein echtes." },
+    { ziel: "#newNbBtn", wenn: () => !imHeft() || geoeffnet, titel: "Neues Notizbuch", text: "Ein Heft je Fach oder Thema. Mit <b>PDF importieren</b> holst du Arbeitsblätter herein und schreibst direkt darauf." },
+    { ziel: "#decksBtn", wenn: () => !imHeft() || geoeffnet, titel: "Karteikasten", text: "Karteikarten zum Lernen, mit Wiederholung nach Plan. Aude legt dir auf Wunsch Karten zu einem Thema an." },
+    { ziel: ".toolbar .tools", wenn: () => !!document.querySelector("#nbGrid article.nb") || imHeft(), vor: async () => { if (!imHeft()) { const a = document.querySelector("#nbGrid article.nb .nb-open"); if (a) { a.click(); geoeffnet = true; for (let i = 0; i < 20 && !imHeft(); i++) await new Promise((r) => setTimeout(r, 100)); await new Promise((r) => setTimeout(r, 250)); } } }, titel: "Stift, Marker, Radierer", text: "Oben wählst du das Werkzeug: <b>Stift</b> <kbd>P</kbd>, <b>Marker</b> <kbd>M</kbd>, <b>Radierer</b> <kbd>E</kbd> und <b>Lasso</b> <kbd>S</kbd> zum Verschieben.", demo: `<svg viewBox="0 0 220 48" width="100%" height="48" aria-hidden="true"><path class="rg-strich" d="M8 34 C 30 8, 48 8, 60 30 S 92 44, 110 22 S 150 6, 168 28 S 200 36, 212 18" fill="none" stroke="#e2b25c" stroke-width="3" stroke-linecap="round"/></svg>` },
+    { ziel: ["#swatches", "#sizes"], wenn: () => !!document.querySelector("#nbGrid article.nb") || imHeft(), titel: "Farbe und Stärke", text: "Daneben Farbe und Strichstärke, dahinter Rückgängig und Wiederholen." },
+    { ziel: ["#addPageBtn", "#pageLabel"], wenn: () => !!document.querySelector("#nbGrid article.nb") || imHeft(), titel: "Seiten", text: "Hier blätterst du, fügst Seiten, Textfelder und Bilder ein. Ein Tipp auf die Seitenzahl zeigt alle Seiten." },
+  ];
+  const fertig = () => { if (geoeffnet && imHeft()) { const b = document.querySelector("#backBtn"); if (b) b.click(); } geoeffnet = false; };
+  const immer = /[?&]rundgang\b/.test(location.search);
+  if (immer) R.start(S, { name: "tabula", bereich: "Tabula", fertig }); else if (location.pathname.startsWith("/tabula/")) R.einmal("tabula", S, { bereich: "Tabula", ohneHaupt: true, warte: 1500, fertig });
+}
+(function () { const los = (R) => { if (!R) return; rgSeite(R); };
+  if (window.Rundgang) return los(window.Rundgang);
+  fetch(new URL("rundgang.js", location.href).href, { credentials: "same-origin" }).then((q) => q.ok ? q.text() : null).then((t) => { if (!t) return; const sc = document.createElement("script"); sc.textContent = t; document.head.appendChild(sc); los(window.Rundgang); }).catch(() => {});
+})();
+</script>
 </body>
 </html>
