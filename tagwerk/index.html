@@ -1638,7 +1638,7 @@ function sheetSettings() {
   openSheet(`<h3>Einstellungen</h3><p class="sub">Dauer und Zeitfenster gelten für neue Vorschläge.</p>
     <div class="eyebrow">Blöcke</div>
     <div class="tblwrap"><table class="settings-tbl"><thead><tr><th>Block</th><th>Dauer min</th><th>frühestens</th><th>Ende bis</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <div class="eyebrow">Vorlesungsreihen</div>
+    <div class="eyebrow">${window.__PUBLICA__ ? "Kurse" : "Vorlesungsreihen"}</div>
     <div class="tblwrap"><table class="settings-tbl"><thead><tr><th>Name</th><th>Stunden offen</th></tr></thead><tbody>${lec}</tbody></table></div>
     <div class="eyebrow">Schule</div>
     <div class="tblwrap"><table class="settings-tbl"><thead><tr><th>Tag</th><th>Beginn</th><th>Ende</th></tr></thead><tbody>${school}</tbody></table></div>
@@ -1649,16 +1649,16 @@ function sheetSettings() {
       <label class="fl" for="s-end">Planung endet um<input type="time" id="s-end" step="900" value="${esc(s.dayEnd)}"></label>
       <label class="fl" for="s-buf">Pause zwischen Blöcken (min)<input type="number" id="s-buf" min="0" step="5" value="${s.buffer}"></label>
     </div>
-    <div class="eyebrow">Wege (Montag bis Samstag zu Fuß)</div>
+    <div ${window.__PUBLICA__ ? "hidden" : ""}><div class="eyebrow">Wege (Montag bis Samstag zu Fuß)</div>
     <div class="grid2">
       <label class="fl" for="w-bib">Wohnung ↔ Bib (min)<input type="number" id="w-bib" min="0" step="5" value="${(s.walk || {}).bib ?? 30}"></label>
       <label class="fl" for="w-bg">Bib ↔ Gym (min)<input type="number" id="w-bg" min="0" step="5" value="${(s.walk || {}).bibGym ?? 15}"></label>
       <label class="fl" for="w-gym">Gym ↔ Wohnung (min)<input type="number" id="w-gym" min="0" step="5" value="${(s.walk || {}).gym ?? 30}"></label>
       <label class="fl" for="w-rain">Keine Bib zu Fuß ab Regen (%)<input type="number" id="w-rain" min="5" max="100" step="5" value="${s.rainLimit ?? 50}"></label>
     </div>
-    <label class="fl" style="flex-direction:row;align-items:center;gap:8px;margin-top:10px;color:var(--ink)"><input type="checkbox" id="s-sun" ${st.types.bib.sundayFixed ? "checked" : ""}> Sonntag immer Bibliothek</label>
+    <label class="fl" style="flex-direction:row;align-items:center;gap:8px;margin-top:10px;color:var(--ink)"><input type="checkbox" id="s-sun" ${st.types.bib.sundayFixed ? "checked" : ""}> Sonntag immer Bibliothek</label></div>
     <div class="eyebrow">Speicher</div>
-    <p class="note" style="margin-top:0">${TW.cfg() ? `Gespeichert in ${esc(TW.cfg().repo)}, Ordner tagwerk/.` : "Noch nicht verbunden."} <button class="mini" style="width:auto;padding-inline:8px" data-act="syncSheet">Verbindung</button></p>
+    <p class="note" style="margin-top:0">${window.__PUBLICA__ ? "Gespeichert auf diesem Mac, in Aude." : `${TW.cfg() ? `Gespeichert in ${esc(TW.cfg().repo)}, Ordner tagwerk/.` : "Noch nicht verbunden."} <button class="mini" style="width:auto;padding-inline:8px" data-act="syncSheet">Verbindung</button>`}</p>
     <div class="acts2"><button class="btn primary" data-act="saveSettings">Speichern</button><span class="grow"></span><button class="btn quiet" data-act="close">Abbrechen</button></div>`, "settings");
 }
 
