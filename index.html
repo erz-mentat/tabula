@@ -273,7 +273,11 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .selbar button.accent{color:var(--accent)}
 .field textarea{min-height:96px;border-radius:11px;border:1px solid var(--line);background:var(--desk);color:var(--fg);font:inherit;font-size:16px;padding:10px 12px;resize:vertical;-webkit-user-select:text;user-select:text;width:100%}
 .field textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
-@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+/* Übergänge (seit LVIII): Heft öffnen und zurück zur Bibliothek als ein ruhiger Schritt, 180 ms, eine Kurve wie in Aude */
+::view-transition-group(*){animation-duration:180ms;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:180ms;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(heft),::view-transition-new(heft){height:100%;width:100%;object-fit:cover;object-position:top}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -306,7 +310,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
       <header class="lib-head">
         <div>
           <h1 class="wordmark">Tabula <em>Notizbücher</em></h1>
-          <p class="lib-sub">Seiten von A4 bis A1 für Stift und Marker, gespeichert auf diesem Gerät. <span style="opacity:.6">Version LVII</span></p>
+          <p class="lib-sub">Seiten von A4 bis A1 für Stift und Marker, gespeichert auf diesem Gerät. <span style="opacity:.6">Version LVIII</span></p>
         </div>
         <div class="lib-actions">
           <button class="btn primary" id="newNbBtn" type="button"><svg class="i"><use href="#i-plus"/></svg>Neues Notizbuch</button>
@@ -1606,7 +1610,7 @@ $('addPageBtn').onclick = async () => {
   const a = await dialog({ title: 'Einfügen', actions: [{ id: 'text', label: 'Textfeld' }, { id: 'page', label: 'Neue Seite dahinter' }, { id: 'img', label: EMBEDDED ? 'Bild' : 'Bild oder PDF' }] });
   if (a === 'text') insertText(); else if (a === 'page') addPage(); else if (a === 'img') $('imgBtn').onclick();
 };
-$('backBtn').onclick = () => { flushMeta(); closeMenu(); showLibrary(); };
+$('backBtn').onclick = () => { flushMeta(); closeMenu(); const id = S.nb && S.nb.id; wechsel(() => showLibrary(), $('stage'), id ? () => document.querySelector(`.nb-open[data-nb="${CSS.escape(id)}"]`) : null); };
 $('titleBtn').onclick = () => renameNotebook(S.nb);
 $('imgBtn').onclick = () => {
   closeMenu();
@@ -2047,7 +2051,7 @@ async function showLibrary() {
     const open = document.createElement('button'); open.type = 'button'; open.className = 'nb-open';
     open.setAttribute('aria-label', 'Öffnen: ' + nb.title);
     const cv = document.createElement('canvas'); cv.className = 'thumb'; cv.width = 420; cv.height = 594;
-    open.appendChild(cv); open.onclick = () => openNotebook(nb.id);
+    open.appendChild(cv); open.dataset.nb = nb.id; open.onclick = () => wechsel(() => openNotebook(nb.id), open);
     const meta = document.createElement('div'); meta.className = 'nb-meta';
     const tx = document.createElement('div'); tx.className = 'nb-text';
     const h = document.createElement('h2'); h.className = 'nb-title'; h.textContent = nb.title;
@@ -2187,6 +2191,24 @@ $('newNbBtn').onclick = newNotebook;
 $('emptyNewBtn').onclick = newNotebook;
 
 /* ================= Editor ================= */
+// Übergänge (seit LVIII): Ein Ansichtswechsel wird erst gezeigt, wenn die neue Ansicht fertig gebaut ist (kein leeres Raster, kein Springen),
+// und das Heft zieht sich aus seiner Kachel auf bzw. fällt in sie zurück. Ohne View Transitions oder bei „Bewegung reduzieren“ sofort.
+function wechsel(fn, von, nach) {
+  const ruhig = !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden;
+  if (ruhig) return Promise.resolve(fn());
+  let ziel = null;
+  if (von) von.style.viewTransitionName = 'heft';
+  try {
+    const vt = document.startViewTransition(async () => {
+      if (von) von.style.viewTransitionName = '';
+      await fn();
+      ziel = typeof nach === 'function' ? nach() : (nach === undefined && von && von.classList.contains('nb-open') ? $('stage') : null);
+      if (ziel) ziel.style.viewTransitionName = 'heft';
+    });
+    vt.finished.finally(() => { if (ziel) ziel.style.viewTransitionName = ''; if (von) von.style.viewTransitionName = ''; });
+    return vt.updateCallbackDone.catch(() => {});
+  } catch (e) { if (von) von.style.viewTransitionName = ''; return Promise.resolve(fn()); }
+}
 async function openNotebook(id, index = 0) {
   const nb = await Store.get('notebooks', id); if (!nb) return;
   const pages = await Store.getAll('pages', 'notebookId', id);

@@ -161,7 +161,9 @@
     const el = bauen(); S.quelle = schritte; S.opt = opt || {}; S.i = Math.max(0, opt.ab || 0); S.auf = true; el.hidden = false; malen();
   }
   // Ein Bereichsrundgang kommt nur einmal je Gerät und nie mitten in einen anderen hinein; der Hauptrundgang hat Vorrang.
-  function einmal(name, schritte, opt = {}) { if (S.auf || gesehen(name) || (name !== "aude" && !gesehen("aude") && !opt.ohneHaupt)) return false; setTimeout(() => { if (!S.auf && !gesehen(name)) start(schritte, { ...opt, name }); }, opt.warte == null ? 500 : opt.warte); return true; }
+  function einmal(name, schritte, opt = {}) { if (S.auf || gesehen(name) || (name !== "aude" && !gesehen("aude") && !opt.ohneHaupt)) return false; // Seit CCCXXIV: Eine vorgeladene, noch unsichtbare Seite (Aude lädt Cursus und Tabula im Hintergrund vor) wartet, bis sie wirklich zu sehen ist.
+    const los = () => { if (!S.auf && !gesehen(name)) start(schritte, { ...opt, name }); }, sichtbar = () => innerWidth > 0 && innerHeight > 0;
+    setTimeout(() => { if (sichtbar()) return los(); const r = () => { if (!sichtbar()) return; removeEventListener("resize", r); setTimeout(los, 400); }; addEventListener("resize", r); }, opt.warte == null ? 500 : opt.warte); return true; }
 
   // Kleine Vorführungen für die Karte
   const demo = {
