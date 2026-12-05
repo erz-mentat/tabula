@@ -1011,7 +1011,12 @@ function shortMsg(m) {
   try { const j = JSON.parse(s); s = (j.error && (j.error.message || j.error.code)) || s; } catch (_) {}
   return s.length > 160 ? s.slice(0, 157) + "…" : s;
 }
+// Seit Tabula ohne Git (5.12.2026) kann der Speicher der PC sein statt GitHub; dann sollen die Meldungen ihn auch so nennen.
+function amPc() { try { const c = JSON.parse(localStorage.getItem("tagwerk.sync") || "null"), a = (c && c.api) || window.__TAGWERK_API__ || ""; return !!a && !/api\.github\.com/.test(a); } catch (e) { return false; } }
 function errText(e) {
+  if (amPc() && e && e.code === "rate") return "Der Speicher auf deinem PC bremst gerade. In einer Minute geht es weiter.";
+  if (amPc() && e && e.code === "offline") return "Dein PC ist gerade nicht erreichbar. Cursus zeigt den zuletzt geladenen Stand und gleicht ab, sobald er wieder da ist.";
+  if (amPc() && e && e.code === "auth") return "Die Anmeldung beim Speicher auf deinem PC gilt nicht mehr. Melde dich in Aude unter Einstellungen → Konto neu an.";
   switch (e && e.code) {
     case "no_sync": return "Cursus speichert jetzt in deinem privaten GitHub-Repository, demselben wie Tabula. Auf diesem Gerät fehlt die Verbindung noch.";
     case "auth": return "Der GitHub-Schlüssel ist ungültig oder abgelaufen. Trag unter Verbindung einen neuen ein.";
