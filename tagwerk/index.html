@@ -1178,53 +1178,6 @@ function writeFailed(e) {
   toast(ambiguous ? "Unklar, ob die Änderung gespeichert wurde. Ich lade neu, prüf das Ergebnis." : errText(e));
 }
 
-/* ---------- Spiegel für Aude ----------
-   Cursus legt einen kompakten Stand seiner Planungsregeln in einen versteckten Kalendereintrag am 1.1.2000.
-   Aude (Davids Agent auf dem Mac) liest ihn dort, weil es an Cursus' eigenen Speicher nicht herankommt. */
-const MIRROR_TAG = "[famulus-stand]";
-let mirrorTimer = null, mirrorBusy = false;
-function mirrorDigest() {
-  const st = S.store || {}, se = st.settings || {}, today = ymd(new Date());
-  const fut = o => Object.fromEntries(Object.entries(o || {}).filter(([k]) => k >= today));
-  const lect = {}; for (const [k, v] of Object.entries(st.lectures || {})) lect[k] = { name: v && v.name };
-  return { v: 1, school: se.school, schoolEx: fut(se.schoolEx), schoolOff: fut(se.schoolOff), afterSchool: se.afterSchool, buffer: se.buffer,
-    dayEnd: se.dayEnd, weekendStart: se.weekendStart, lunch: se.lunch, walk: se.walk, remind: se.remind, lernGap: se.lernGap, skip: fut(se.skip),
-    types: st.types, lectures: lect, tests: (st.tests || []).filter(t => t.date >= today).map(t => ({ date: t.date, subject: t.subject })),
-    tasks: (st.tasks || []).filter(t => !t.done).map(t => ({ title: t.title, min: t.min, due: t.due })) };
-}
-function scheduleMirror() {
-  return;   /* Aude liest Cursus jetzt direkt aus dem Repository */
-  if (!S.mcp || !S.storeLoaded || S.calErr) return;
-  clearTimeout(mirrorTimer); mirrorTimer = setTimeout(syncMirror, 4000);
-}
-async function syncMirror() {
-  if (mirrorBusy) { scheduleMirror(); return; }
-  mirrorBusy = true;
-  try {
-    const d = mirrorDigest(), body = JSON.stringify(d);
-    if (body === S.mirrorBody) return;
-    const desc = MIRROR_TAG + "\n" + JSON.stringify({ ...d, at: new Date().toISOString() });
-    if (desc.length > 7800) return;
-    let id = S.mirrorId;
-    if (!id) {
-      const p = await read("list_events", { startTime: "2000-01-01T00:00:00", endTime: "2000-01-03T00:00:00", pageSize: 20 });
-      const hit = ((p && p.events) || []).find(e => String(e.description || "").startsWith(MIRROR_TAG));
-      if (hit) id = hit.id;
-    }
-    if (id) {
-      try { await call("update_event", { eventId: id, summary: "Cursus · Stand für Aude (nicht löschen)", description: desc, notificationLevel: "NONE" }); }
-      catch (e) { if (e && e.code === "tool_error") id = null; else throw e; }
-    }
-    if (!id) {
-      const p = await call("create_event", { summary: "Cursus · Stand für Aude (nicht löschen)", startTime: "2000-01-01T00:00:00", endTime: "2000-01-02T00:00:00",
-        allDay: true, availability: "AVAILABILITY_FREE", useDefaultReminders: false, notificationLevel: "NONE", description: desc });
-      id = (p && (p.id || (p.event && p.event.id))) || null;
-    }
-    S.mirrorId = id; S.mirrorBody = body;
-  } catch (e) { /* Der Spiegel ist Beiwerk; Cursus arbeitet ohne ihn weiter. */ }
-  finally { mirrorBusy = false; }
-}
-
 /* ---------- Speichern ---------- */
 function dbErrText(e) {
   switch (e && e.code) {
@@ -2253,7 +2206,7 @@ use("db").then(db => {
     S.store = snap.exists ? merge(clone(DEFAULT_STORE), clone(snap.data())) : clone(DEFAULT_STORE);
     if (window.__PUBLICA__) { const lb = (S.store.settings || {}).labels || {}; for (const k of Object.keys(lb)) if (META[k] && lb[k]) META[k].label = String(lb[k]).slice(0, 40); }   // Blocknamen, die Aude bei der Einrichtung vergeben hat
     const first = !S.storeLoaded;
-    S.storeLoaded = true; recompute(); render(); scheduleMirror();
+    S.storeLoaded = true; recompute(); render();
     if (first && S.eventsLoaded && !S.pastChecked) loadWeek();
   }, err => { toast(dbErrText(err)); });
   S.planRef = db.doc("tagwerk/plan");
@@ -2400,7 +2353,7 @@ setInterval(() => refresh(true), 120e3);
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 use("mcp").then(m => {
   if (!m) { S.calErr = { code: "no_sync" }; render(); return; }
-  S.mcp = m; loadWeek(); scheduleMirror();
+  S.mcp = m; loadWeek();
 }).catch(() => { S.calErr = { code: "capability_disabled" }; render(); });
 })();
 </script>
