@@ -158,7 +158,9 @@
   }
   function start(schritte, opt = {}) {
     if (S.auf) zu("abgebrochen");
-    const el = bauen(); S.quelle = schritte; S.opt = opt || {}; S.i = Math.max(0, opt.ab || 0); S.auf = true; el.hidden = false; malen();
+    const el = bauen(); S.quelle = schritte; S.opt = opt || {}; S.i = Math.max(0, opt.ab || 0); S.auf = true; el.hidden = false;
+    merken(S.opt.name);   // seit CCCXXV: gilt als gesehen, sobald er einmal erscheint, nicht erst am Ende (Davids Fund 5.12.: wer die App schließt oder den Reiter wechselt, bekam ihn bei jedem Neustart wieder)
+    malen();
   }
   // Ein Bereichsrundgang kommt nur einmal je Gerät und nie mitten in einen anderen hinein; der Hauptrundgang hat Vorrang.
   function einmal(name, schritte, opt = {}) { if (S.auf || gesehen(name) || (name !== "aude" && !gesehen("aude") && !opt.ohneHaupt)) return false; // Seit CCCXXIV: Eine vorgeladene, noch unsichtbare Seite (Aude lädt Cursus und Tabula im Hintergrund vor) wartet, bis sie wirklich zu sehen ist.
