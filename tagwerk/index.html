@@ -1853,16 +1853,18 @@ const A = {
     openSheet(`<h3>Verbindung</h3><p class="sub">Cursus speichert Termine, Listen und Einstellungen als Dateien im Ordner tagwerk/ deines privaten GitHub-Repositorys. ${c.shared ? "Die Verbindung kommt gerade aus Tabula auf diesem Gerät." : "Ist Tabula auf diesem Gerät verbunden, nutzt Cursus dieselbe Verbindung."}</p>
       <label class="fl" for="sy-repo">Repository<input type="text" id="sy-repo" value="${esc(c.repo || "erz-mentat/tabula-daten")}" autocomplete="off" spellcheck="false"></label>
       <label class="fl" for="sy-token">Schlüssel (fine-grained, Contents: Lesen und Schreiben)<input type="password" id="sy-token" value="" placeholder="${c.token ? "unverändert lassen" : "github_pat_…"}" autocomplete="off" spellcheck="false"></label>
+      <label class="fl" for="sy-api">Speicher (leer = GitHub; für deinen PC dessen Adresse, etwa https://…ts.net:4317/tabularium)<input type="url" id="sy-api" value="${esc(c.api || "")}" placeholder="leer lassen für GitHub" autocomplete="off" spellcheck="false"></label>
       <p class="note" id="sy-msg" aria-live="polite"></p>
       <div class="acts2"><button class="btn primary" data-act="syncSave">Speichern</button>${c.token && !c.shared ? `<button class="btn quiet" data-act="syncClear">Trennen</button>` : ""}<span class="grow"></span><button class="btn quiet" data-act="close">Abbrechen</button></div>`, "sync");
   },
   syncSave() {
-    const c = TW.cfg() || {}, repo = $("#sy-repo").value.trim(), token = $("#sy-token").value.trim() || c.token || "";
+    const c = TW.cfg() || {}, repo = $("#sy-repo").value.trim(), token = $("#sy-token").value.trim() || c.token || "", api = ($("#sy-api").value || "").trim().replace(/\/+$/, "");   // seit LIX: Davids PC als Sammelpunkt
+    if (api && !/^https?:\/\//.test(api)) { $("#sy-msg").textContent = "Die Speicher-Adresse beginnt mit https://"; return; }
     if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) { $("#sy-msg").textContent = "Repository als Besitzer/Name und einen Schlüssel angeben."; return; }
     $("#sy-msg").textContent = "Prüfe …";
-    TW.test(repo, token).then(err => {
+    TW.test(repo, token, api).then(err => {
       if (err) { $("#sy-msg").textContent = err; return; }
-      TW.setCfg(repo, token); location.reload();
+      TW.setCfg(repo, token, api); location.reload();
     });
   },
   syncClear() { TW.clearCfg(); location.reload(); },

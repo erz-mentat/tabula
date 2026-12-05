@@ -310,7 +310,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
       <header class="lib-head">
         <div>
           <h1 class="wordmark">Tabula <em>Notizbücher</em></h1>
-          <p class="lib-sub">Seiten von A4 bis A1 für Stift und Marker, gespeichert auf diesem Gerät. <span style="opacity:.6">Version LVIII</span></p>
+          <p class="lib-sub">Seiten von A4 bis A1 für Stift und Marker, gespeichert auf diesem Gerät. <span style="opacity:.6">Version LIX</span></p>
         </div>
         <div class="lib-actions">
           <button class="btn primary" id="newNbBtn" type="button"><svg class="i"><use href="#i-plus"/></svg>Neues Notizbuch</button>
@@ -2930,7 +2930,8 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ================= Sicherung in einem privaten GitHub-Repository (Git-Data-Schnittstelle) ================= */
-const GH_API = window.__TABULA_API__ || 'https://api.github.com';
+// Seit LIX: Die Sync-Einstellung darf eine eigene Adresse tragen (api), etwa Davids PC als Sammelpunkt statt GitHub (Tabula ohne Git).
+const ghBase = () => window.__TABULA_API__ || ((syncCfg() || {}).api) || 'https://api.github.com';
 const syncCfg = () => { const c = lsGet('tabula.sync', null); return c && c.repo && c.token ? c : null; };
 const gitPending = () => Object.keys(DIRTY.git.p).length > 0 || !!DIRTY.git.i || !!DIRTY.git.a || Object.keys(DIRTY.git.c || {}).length > 0;
 let gitProgress = '';
@@ -2950,7 +2951,7 @@ async function gh(path, opts = {}) {
   if (opts.method && opts.method !== 'GET') await throttle();
   const headers = { Authorization: `Bearer ${c.token}`, Accept: opts.accept || 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
   if (opts.body) headers['Content-Type'] = 'application/json';
-  return fetch(`${GH_API}/repos/${c.repo}${path}`, { method: opts.method || 'GET', headers, body: opts.body, cache: 'no-store' });
+  return fetch(`${ghBase()}/repos/${c.repo}${path}`, { method: opts.method || 'GET', headers, body: opts.body, cache: 'no-store' });
 }
 async function ghErr(r) {
   let msg = '';
@@ -3221,11 +3222,12 @@ function gitSync(opts = {}) {
 async function syncSettings() {
   const c = lsGet('tabula.sync', null) || {};
   const r = await dialog({
-    title: 'Sicherung auf GitHub',
+    title: 'Sicherung und Abgleich',
     text: 'Tabula legt deine Notizen in einem privaten Repository ab, alle 2 Minuten nach einer Änderung, und lädt beim Start den Stand von dort. Der Schlüssel bleibt nur auf diesem Gerät. Ein leeres Schlüsselfeld trennt die Verbindung.',
     fields: [
       { id: 'repo', label: 'Repository', value: c.repo || 'erz-mentat/tabula-daten' },
-      { id: 'token', label: 'Zugriffsschlüssel (Fine-grained Token)', value: c.token || '', type: 'password', placeholder: 'github_pat_…' }
+      { id: 'token', label: 'Zugriffsschlüssel (Fine-grained Token oder Geräteschlüssel vom PC)', value: c.token || '', type: 'password', placeholder: 'github_pat_… oder tab_…' },
+      { id: 'api', label: 'Speicher (leer = GitHub; für deinen PC dessen Adresse, etwa https://…ts.net:4317/tabularium)', value: c.api || '', placeholder: 'leer lassen für GitHub' }
     ],
     confirm: 'Sichern'
   });
@@ -3233,7 +3235,9 @@ async function syncSettings() {
   const repo = r.fields.repo.replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, ''), token = r.fields.token;
   if (!token) { lsSet('tabula.sync', null); lsSet('tabula.gitError', ''); toast('GitHub-Sicherung getrennt'); renderLibStatus(); return; }
   const changedRepo = c.repo !== repo;
-  lsSet('tabula.sync', { repo, token });
+  const api = (r.fields.api || '').trim().replace(/\/+$/, '');   // seit LIX: Davids PC als Sammelpunkt statt GitHub
+  if (api && !/^https?:\/\//.test(api)) { toast('Die Speicher-Adresse beginnt mit https://'); return; }
+  lsSet('tabula.sync', { repo, token, ...(api ? { api } : {}) });
   if (changedRepo) await Store.remove('meta', 'git');
   const test = await gh('').catch(() => null);
   if (!test || !test.ok) { lsSet('tabula.gitError', test ? (await ghErr(test)).message : 'nicht erreichbar'); toast(`Verbindung fehlgeschlagen: ${lsGet('tabula.gitError', '')}`); renderLibStatus(); return; }

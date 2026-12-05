@@ -7,7 +7,8 @@
      tagwerk/serien.json                           wiederkehrende Termine mit Ausnahmen
    Schlüssel und Repository teilt sich Cursus mit Tabula (gleiche Herkunft, localStorage „tabula.sync“). */
 const TW = (() => {
-  const API = window.__TAGWERK_API__ || "https://api.github.com";
+  const API_GH = "https://api.github.com";
+  const apiVon = (c) => window.__TAGWERK_API__ || (c && c.api) || API_GH;   // seit CCCXXVII: eigene Adresse aus der Sync-Einstellung (Davids PC statt GitHub)
   const ROOT = "tagwerk/";
   const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -20,10 +21,10 @@ const TW = (() => {
     const own = lsGet("tagwerk.sync", null);
     if (own && own.repo && own.token) return own;
     const tab = lsGet("tabula.sync", null);
-    if (tab && tab.repo && tab.token) return { repo: tab.repo, token: tab.token, shared: true };
+    if (tab && tab.repo && tab.token) return { repo: tab.repo, token: tab.token, ...(tab.api ? { api: tab.api } : {}), shared: true };
     return null;
   }
-  function setCfg(repo, token) { lsSet("tagwerk.sync", { repo: String(repo).trim(), token: String(token).trim() }); }
+  function setCfg(repo, token, api) { lsSet("tagwerk.sync", { repo: String(repo).trim(), token: String(token).trim(), ...(api ? { api: String(api).trim() } : {}) }); }
   function clearCfg() { try { localStorage.removeItem("tagwerk.sync"); } catch (e) {} }
 
   /* ---- Base64 mit UTF-8 ---- */
@@ -38,7 +39,7 @@ const TW = (() => {
     if (opts.etag) headers["If-None-Match"] = opts.etag;
     if (opts.accept) headers.Accept = opts.accept;
     if (opts.body) headers["Content-Type"] = "application/json";
-    const url = `${API}/repos/${c.repo}/contents/${path}` + (opts.method ? "" : "?ref=main");
+    const url = `${apiVon(c)}/repos/${c.repo}/contents/${path}` + (opts.method ? "" : "?ref=main");
     try { return await fetch(url, { method: opts.method || "GET", headers, body: opts.body, cache: "no-store" }); }
     catch (e) { throw fail("offline", "Keine Verbindung zu GitHub."); }
   }
@@ -379,8 +380,8 @@ const TW = (() => {
   return {
     offline: false, cfg, setCfg, clearCfg, poll, tools, mutateDoc, readDoc, readRaw, listDir,
     use(n) { if (n === "db") return Promise.resolve(cfg() ? db : null); if (n === "mcp") return Promise.resolve(cfg() ? mcp : null); if (n === "sample") return Promise.resolve(sample); return Promise.resolve(null); },
-    async test(repo, token) {
-      const r = await fetch(`${API}/repos/${repo}`, { headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" }, cache: "no-store" }).catch(() => null);
+    async test(repo, token, api) {
+      const r = await fetch(`${api || apiVon(lsGet("tagwerk.sync", null))}/repos/${repo}`, { headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" }, cache: "no-store" }).catch(() => null);
       if (!r) return "Keine Verbindung zu GitHub.";
       if (r.status === 401) return "Der Schlüssel ist ungültig.";
       if (r.status === 404) return "Repository nicht gefunden oder der Schlüssel sieht es nicht.";
