@@ -12,6 +12,10 @@ const TW = (() => {
   const ROOT = "tagwerk/";
   const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  // Seit Tabula LXII (6.12.2026): Gerätename in der Commit-Nachricht und stille Meldung an den PC für den täglichen Abgleich-Prüflauf
+  function geraetName() { const u = navigator.userAgent || "", ipad = /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1); const g = ipad ? "iPad" : /iPhone/.test(u) ? "iPhone" : /Android/.test(u) ? "Android" : /Macintosh|Mac OS X/.test(u) ? "Mac" : /Windows/.test(u) ? "PC" : "Gerät"; return (/Electron/.test(u) ? "Aude am " : "") + g; }
+  function standMelden(basis, token) { try { if (!basis || /api\.github\.com/.test(basis) || !token || typeof fetch !== "function" || typeof document === "undefined") return; if (Date.now() - lsGet("cursus.standAt", 0) < 6 * 3600e3) return; let id = lsGet("tabula.geraetId", ""); if (!id) { id = Math.random().toString(36).slice(2, 10); lsSet("tabula.geraetId", id); } lsSet("cursus.standAt", Date.now());
+    fetch(basis.replace(/\/+$/, "") + "/stand", { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ app: "Cursus", id, geraet: geraetName(), zuletzt: Date.now() }), cache: "no-store" }).catch(() => {}); } catch (e) {} }
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const clone = o => o == null ? o : JSON.parse(JSON.stringify(o));
   const fail = (code, message) => { const e = new Error(message || code); e.code = code; return e; };
@@ -40,7 +44,7 @@ const TW = (() => {
     if (opts.accept) headers.Accept = opts.accept;
     if (opts.body) headers["Content-Type"] = "application/json";
     const url = `${apiVon(c)}/repos/${c.repo}/contents/${path}` + (opts.method ? "" : "?ref=main");
-    try { return await fetch(url, { method: opts.method || "GET", headers, body: opts.body, cache: "no-store" }); }
+    try { const r = await fetch(url, { method: opts.method || "GET", headers, body: opts.body, cache: "no-store" }); if (r.ok || r.status === 304) standMelden(apiVon(c), c.token); return r; }
     catch (e) { throw fail("offline", "Keine Verbindung zu GitHub."); }
   }
   async function httpErr(r) {
@@ -81,7 +85,7 @@ const TW = (() => {
       const f = (attempt === 0 && fileOf(path).fresh) ? fileOf(path) : await fetchFile(path, true);
       const next = mutate(clone(f.data));
       if (next === undefined) return f.data;
-      const body = { message: `Cursus: ${path}`, content: enc(JSON.stringify(next, null, 1) + "\n"), branch: "main" };
+      const body = { message: `Cursus: ${path}` + (typeof document !== "undefined" ? ` · ${geraetName()}` : " · PC"), content: enc(JSON.stringify(next, null, 1) + "\n"), branch: "main" };
       if (f.sha) body.sha = f.sha;
       const r = await gh(ROOT + path, { method: "PUT", body: JSON.stringify(body) });
       if (r.status === 409 || r.status === 422) { f.fresh = false; await sleep(250 + attempt * 450); continue; }

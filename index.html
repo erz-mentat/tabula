@@ -525,6 +525,11 @@ function uid() {
 }
 function lsGet(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+// Seit LXII (6.12.2026): Gerätename für Commit-Nachrichten und den täglichen Abgleich-Prüflauf am PC
+function geraetName() { const u = navigator.userAgent || '', ipad = /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1); const g = ipad ? 'iPad' : /iPhone/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : /Macintosh|Mac OS X/.test(u) ? 'Mac' : /Windows/.test(u) ? 'PC' : 'Gerät'; return (/Electron/.test(u) ? 'Aude am ' : '') + g; }
+// Einmal in sechs Stunden nach einem gelungenen Abgleich sagt die Seite dem PC still, dass sie dort abgleicht. Bei GitHub geht das nicht; dort erkennt der PC das Gerät an der Commit-Nachricht.
+function standMelden(app, basis, token) { try { if (!basis || /api\.github\.com/.test(basis) || !token) return; const k = app.toLowerCase() + '.standAt'; if (Date.now() - lsGet(k, 0) < 6 * 3600e3) return; let id = lsGet('tabula.geraetId', ''); if (!id) { id = Math.random().toString(36).slice(2, 10); lsSet('tabula.geraetId', id); } lsSet(k, Date.now());
+  fetch(basis.replace(/\/+$/, '') + '/stand', { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ app, id, geraet: geraetName(), zuletzt: Date.now() }), cache: 'no-store' }).catch(() => {}); } catch (e) {} }
 
 /* ================= Speicher (IndexedDB, Fallback im Arbeitsspeicher) ================= */
 const Store = (() => {
@@ -3158,7 +3163,7 @@ async function syncOnce(opts) {
   for (const id of work.assets) { if (cur.assets.length >= 40) flush(); cur.assets.push(id); }
   flush();
   if (!batches.length) batches.push({ files: [], assets: [], size: 0 });
-  const label = work.legacy ? 'Umstellung auf Format 4' : `Sicherung ${stampText()}`;
+  const label = (work.legacy ? 'Umstellung auf Format 4' : `Sicherung ${stampText()}`) + ` · ${geraetName()}`;
   let commits = 0, sentAssets = 0;
   for (const [bi, b] of batches.entries()) {
     const entries = b.files.map(f => ({ path: f.path, mode: '100644', type: 'blob', content: f.content }));
@@ -3202,6 +3207,7 @@ function gitSync(opts = {}) {
       flushMeta();
       for (let attempt = 0; attempt < 4; attempt++) { res = await syncOnce(opts); if (res.ok) break; }
       if (res && !res.ok) throw new Error('Abgleich mehrfach überholt, wird nachgeholt');
+      { const c = syncCfg(); standMelden('Tabula', ghBase(), c && c.token); }
       if (res && res.pulled) {
         if (S.view === 'library') showLibrary();
         else if (S.view === 'editor' && S.nb && !ink && !eraser && !drag) { const keep = { ...S.v }, pi = S.pi; await openNotebook(S.nb.id, pi); S.v = keep; renderBg(); }
