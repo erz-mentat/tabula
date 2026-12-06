@@ -2355,7 +2355,8 @@ function refresh(force) {
 document.addEventListener("visibilitychange", () => refresh(false));
 window.addEventListener("focus", () => refresh(false));
 setInterval(() => refresh(true), 120e3);
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+// Seit 6.12.2026: in Aude kein eigener Worker (Aude liefert die Seite und den Speicher selbst aus)
+if ("serviceWorker" in navigator && location.protocol === "https:" && !document.documentElement.hasAttribute("data-in-daimonion")) navigator.serviceWorker.register("sw.js").catch(() => {});
 use("mcp").then(m => {
   if (!m) { S.calErr = { code: "no_sync" }; render(); return; }
   S.mcp = m; loadWeek();

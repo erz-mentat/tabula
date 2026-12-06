@@ -310,7 +310,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
       <header class="lib-head">
         <div>
           <h1 class="wordmark">Tabula <em>Notizbücher</em></h1>
-          <p class="lib-sub">Seiten von A4 bis A1 für Stift und Marker, gespeichert auf diesem Gerät. <span style="opacity:.6">Version LX</span></p>
+          <p class="lib-sub">Seiten von A4 bis A1 für Stift und Marker, gespeichert auf diesem Gerät. <span style="opacity:.6">Version LXI</span></p>
         </div>
         <div class="lib-actions">
           <button class="btn primary" id="newNbBtn" type="button"><svg class="i"><use href="#i-plus"/></svg>Neues Notizbuch</button>
@@ -3803,6 +3803,11 @@ async function boot() {
   autosaveTick();
   gitSync({ push: true });
   // In Daimonion liefert der Rechner die Seite aus und hat dort einen eigenen Service Worker (Mitteilungen): hier keinen anmelden und keinen abmelden.
+  // Seit LXI: In Aude keinen alten Tabula-Worker dulden; er beantwortete Anfragen an den Speicher auf dem PC aus dem Zwischenspeicher. Audes eigener Worker (Bereich /) bleibt.
+  if (document.documentElement.hasAttribute('data-in-daimonion') && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => { if (/\/tabula\//.test(r.scope)) r.unregister().catch(() => {}); })).catch(() => {});
+    try { caches.keys().then(ks => ks.forEach(k => { if (/^(tabula|tagwerk)-/.test(k)) caches.delete(k); })).catch(() => {}); } catch (e) {}
+  }
   if (!EMBEDDED && !document.documentElement.hasAttribute('data-in-daimonion') && 'serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) {
     // Updates zuverlässig holen: beim Zurückkehren in die App nachsehen und eine neue Version sofort übernehmen
     const hadCtrl = !!navigator.serviceWorker.controller;

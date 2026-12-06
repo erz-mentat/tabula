@@ -1,5 +1,5 @@
 // Cursus Service Worker: startet aus dem Zwischenspeicher, holt Updates im Hintergrund.
-const CACHE = 'tagwerk-v11';
+const CACHE = 'tagwerk-v12';
 const ASSETS = ['./', './index.html', './store.js', './icon.png', './manifest.webmanifest'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -9,6 +9,9 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
+  // Seit 6.12.2026: Anfragen an einen Speicher (GitHub-Schnittstelle oder Davids PC unter /tabularium/) nie aus dem Zwischenspeicher beantworten:
+  // ein alter Stand des Kopfes oder eine Datei in falscher Form führte beim gleichzeitigen Abgleich zweier Geräte zu verlorenen Strichen.
+  if (req.headers.has('authorization') || new URL(req.url).pathname.includes('/tabularium/') || new URL(req.url).pathname.includes('/repos/')) return;
   if (req.method !== 'GET' || url.origin !== location.origin || !url.pathname.includes('/tagwerk/')) return;
   e.respondWith(caches.open(CACHE).then(async c => {
     let cached = await c.match(req, { ignoreSearch: true });

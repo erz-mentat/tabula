@@ -1,5 +1,5 @@
 // Tabula Service Worker: startet sofort aus dem Zwischenspeicher und holt Updates im Hintergrund.
-const CACHE = 'tabula-v51';
+const CACHE = 'tabula-v52';
 const ASSETS = ['./', './index.html', './icon.png', './manifest.webmanifest', './rundgang.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -11,6 +11,9 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
+  // Seit 6.12.2026: Anfragen an einen Speicher (GitHub-Schnittstelle oder Davids PC unter /tabularium/) nie aus dem Zwischenspeicher beantworten:
+  // ein alter Stand des Kopfes oder eine Datei in falscher Form führte beim gleichzeitigen Abgleich zweier Geräte zu verlorenen Strichen.
+  if (req.headers.has('authorization') || new URL(req.url).pathname.includes('/tabularium/') || new URL(req.url).pathname.includes('/repos/')) return;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin || new URL(req.url).pathname.endsWith('version.json') || new URL(req.url).pathname.includes('/tagwerk/')) return;
   e.respondWith(caches.open(CACHE).then(async c => {
     let cached = await c.match(req, { ignoreSearch: true });
