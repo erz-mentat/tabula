@@ -310,7 +310,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
       <header class="lib-head">
         <div>
           <h1 class="wordmark">Tabula <em>Notizbücher</em></h1>
-          <p class="lib-sub">Seiten von A4 bis A1 für Stift und Marker, gespeichert auf diesem Gerät. <span style="opacity:.6">Version LIX</span></p>
+          <p class="lib-sub">Seiten von A4 bis A1 für Stift und Marker, gespeichert auf diesem Gerät. <span style="opacity:.6">Version LX</span></p>
         </div>
         <div class="lib-actions">
           <button class="btn primary" id="newNbBtn" type="button"><svg class="i"><use href="#i-plus"/></svg>Neues Notizbuch</button>
@@ -2862,12 +2862,13 @@ function renderLibStatus() {
   el.hidden = false;
   const snap = lsGet('tabula.lastSnap', 0), file = lsGet('tabula.lastBackup', 0);
   const g = syncCfg(), gp = lsGet('tabula.gitPush', 0), ge = lsGet('tabula.gitError', '');
-  const gitText = !g ? 'GitHub nicht verbunden' : gitProgress ? `GitHub: ${gitProgress}` : ge ? `GitHub: ${ge}` : `GitHub ${gp ? when(gp) : 'noch nie'}`;
+  const basis = window.__TABULA_API__ || (g && g.api) || '', ziel = !basis || /api\.github\.com/.test(basis) ? 'GitHub' : 'PC';   // seit 6.12.2026: Ist der PC der Speicher, sagt die Zeile auch PC
+  const gitText = !g ? 'GitHub nicht verbunden' : gitProgress ? `${ziel}: ${gitProgress}` : ge ? `${ziel}: ${ge}` : `${ziel} ${gp ? when(gp) : 'noch nie'}`;
   if (window.__PUBLICA__) { el.textContent = `Sicherung alle 2 Minuten · in Aude ${gp ? when(gp) : 'noch nie'} · Dateien ${file ? when(file) : 'noch nie'} · `; const bs = document.createElement('button'); bs.type = 'button'; bs.textContent = 'Sicherungen'; bs.onclick = showSnapshots; el.append(bs); return; }   // Publica: Aude speichert lokal; kein iPad, kein GitHub-Knopf
   el.textContent = `Sicherung alle 2 Minuten · iPad ${snap ? when(snap) : 'noch nie'} · ${gitText} · Dateien ${file ? when(file) : 'noch nie'} · `;
   const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Sicherungen';
   b.onclick = showSnapshots;
-  const b2 = document.createElement('button'); b2.type = 'button'; b2.textContent = g ? 'GitHub' : 'GitHub verbinden';
+  const b2 = document.createElement('button'); b2.type = 'button'; b2.textContent = g ? (ziel === 'PC' ? 'Speicher' : 'GitHub') : 'GitHub verbinden';
   b2.onclick = syncSettings;
   el.append(b, ' · ', b2);
 }
