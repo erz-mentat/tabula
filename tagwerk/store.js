@@ -285,8 +285,11 @@ const TW = (() => {
       const ms = monthsBetween(new Date(from.getFullYear(), from.getMonth() - 1, 1), to);   // Vormonat: Termine, die hineinragen
       const lists = await Promise.all(ms.map(monthData));
       const evs = [];
-      for (const l of lists) for (const ev of Object.values(l)) if (endOf(ev) > from && startOf(ev) < to) evs.push(clone(ev));
-      for (const s of Object.values(await seriesData())) evs.push(...expand(s, from, to));
+      // Ein Eintrag ohne Beginn (beschädigt oder von fremder Hand geschrieben) ließ bisher das ganze Laden scheitern („Cannot read properties of
+      // undefined (reading 'dateTime')“). Er wird jetzt übergangen; in der Datei bleibt er stehen, gelöscht wird nichts.
+      const gueltig = ev => !!(ev && ev.start && (ev.start.dateTime || ev.start.date));
+      for (const l of lists) for (const ev of Object.values(l)) if (gueltig(ev) && endOf(ev) > from && startOf(ev) < to) evs.push(clone(ev));
+      for (const s of Object.values(await seriesData())) if (gueltig(s)) evs.push(...expand(s, from, to));
       evs.sort((a, b) => startOf(a) - startOf(b));
       return { events: evs };
     },
