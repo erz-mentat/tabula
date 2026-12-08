@@ -286,6 +286,11 @@ input[type="number"] { font-family: var(--f-mono); font-variant-numeric: tabular
 .qkarte.laeuft { border-color: var(--accent); }
 .qkarte.fertig { opacity: .55; } .qkarte.fertig .qtitel { text-decoration: line-through; }
 .qtitel { font-weight: 500; overflow-wrap: anywhere; }
+/* Herkunft einer Aufgabe (seit Tabula LXIII): woher Aude sie eingeplant hat, mit Sprung dorthin */
+.qquelle { all: unset; display: block; max-width: 100%; margin-top: 2px; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.qquelle { cursor: pointer; } button.qquelle:hover, button.qquelle:focus-visible { color: var(--text, inherit); text-decoration: underline; }
+.qkarte.sprung { animation: qsprung 1.6s ease-out 1; } @keyframes qsprung { 0%, 60% { box-shadow: 0 0 0 2px var(--q, currentColor); } 100% { box-shadow: 0 0 0 2px transparent; } }
+@media (prefers-reduced-motion: reduce) { .qkarte.sprung { animation: none; outline: 2px solid var(--q, currentColor); } }
 .qzeile { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; color: var(--muted); }
 .qhaken { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--muted); background: none; color: transparent; cursor: pointer; font-size: 12px; padding: 0; }
 .qhaken:hover, .fertig .qhaken { color: var(--accent-ink); border-color: var(--accent); background: var(--accent); }
@@ -1685,11 +1690,26 @@ function qNav() {
   $("#kalLayout").hidden = Q.ansicht !== "kalender"; $("#qview").hidden = Q.ansicht === "kalender";
   for (const sel of ['[data-act="resuggest"]', '[data-act="replan"]', '#acceptAll']) { const b = document.querySelector(sel); if (b) b.hidden = Q.ansicht !== "kalender"; }
 }
+// Herkunft einer Aufgabe (seit Tabula LXIII): Aude trägt beim „Weiter → In Cursus einplanen“ ein, woher die Aufgabe kommt (Feld quelle).
+// Im Aude-Fenster und in Audes Web-Ansicht öffnet ein Klick das Ding dort; als eigenständige App steht die Herkunft nur da.
+const QART = { dokument: "Dokument", sitzung: "Gespräch", buch: "Buch", seite: "Tabula", akte: "Akte", quaere: "Suche", web: "Webseite", silva: "Silva" };
+const audeAdr = () => document.documentElement.getAttribute("data-aude") || "";
+const audeRahmen = () => document.documentElement.hasAttribute("data-in-daimonion") && window.parent !== window;
+function qQuelleHtml(a) { const q = a.quelle; if (!q || !q.art || !q.ref) return ""; const t = `${QART[q.art] || "Aude"}: ${q.titel || String(q.ref).split("/").pop()}`;
+  return audeAdr() || audeRahmen() ? `<button class="qquelle" data-act="qQuelle" data-id="${a.id}" title="In Aude öffnen">${esc(t)}</button>` : `<span class="qquelle">${esc(t)}</span>`; }
+// Sprung aus Aude an eine Aufgabe: „tag=2026-12-09&aufgabe=…“. Zeigt den Tag (Heute oder die Woche des Tages) und hebt die Aufgabe kurz hervor.
+window.audeSprung = (h) => { try { const p = new URLSearchParams(String(h || "").replace(/^#/, "")), id = p.get("aufgabe") || "", a = id ? qAufgabe(id) : null, tag = (a && a.tag) || p.get("tag") || "";
+  if (!S.storeLoaded) { setTimeout(() => window.audeSprung(h), 500); return false; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tag)) return; Q.ansicht = tag === qHeute() ? "heute" : "woche"; try { localStorage.setItem("cursus.ansicht", Q.ansicht); } catch (_) {} if (Q.ansicht === "woche" && +mondayOf(ymdToDate(tag)) !== +S.weekStart) { S.weekStart = mondayOf(ymdToDate(tag)); weekChanged(); } else render();
+  setTimeout(() => { const k = id && document.querySelector(`.qkarte[data-id="${CSS.escape(id)}"]`); if (k) { k.scrollIntoView({ block: "center" }); k.classList.add("sprung"); setTimeout(() => k.classList.remove("sprung"), 1800); } else if (id) toast("Diese Aufgabe gibt es in Cursus nicht mehr."); }, 60); return true; } catch (_) {} };
+const SPR = { h: "", ok: 0 };   // Aude wiederholt die Nachricht bis zur Bestätigung; Doppelte werden verschluckt
+window.addEventListener("message", (e) => { const d = e.data; if (!d || d.aude !== "sprung" || e.source !== window.parent || !audeRahmen()) return; if (d.h === SPR.h && Date.now() - SPR.ok < 20000) return;
+  if (!S.storeLoaded) return; if (window.audeSprung(d.h)) { SPR.h = d.h; SPR.ok = Date.now(); try { e.source.postMessage({ aude: "sprung-ok", h: d.h }, "*"); } catch (_) {} } });
 function qChip(a) { const q = qQuest(a.quest); return `<span class="qchip"><i style="background:${q ? q.farbe : "var(--muted)"}"></i>${esc(q ? q.name : "Anderes")}</span>`; }
 function qKarte(a, kurz) {
   const L = qd().lauf, laeuft = L && L.aufgabe === a.id && !L.pause, ms = qZeit(a.id);
   return `<div class="qkarte${a.erledigt ? " fertig" : ""}${laeuft ? " laeuft" : ""}" style="--q:${qFarbe(a)}" data-id="${a.id}">
-    <div class="qtitel">${esc(a.titel)}</div>
+    <div class="qtitel">${esc(a.titel)}</div>${qQuelleHtml(a)}
     <div class="qzeile"><button class="qhaken" data-act="qHaken" data-id="${a.id}" aria-label="${a.erledigt ? "Wieder öffnen" : "Erledigt"}">✓</button>${qChip(a)}${ms > 30e3 || laeuft ? `<span class="qdauer" data-lauf="${laeuft ? a.id : ""}">${laeuft ? qUhr(ms) : qMinTxt(ms / 60000) + (ms >= 3600e3 ? " h" : "")}</span>` : ""}
       ${a.erledigt ? "" : `<button class="qplay" data-act="qStartBtn" data-id="${a.id}" aria-label="${laeuft ? "Pause" : "Starten"}">${laeuft ? "❚❚" : "▶"}</button>`}
       <span class="qmehr">${kurz ? `<button data-act="qTagWeg" data-id="${a.id}" data-d="-1" aria-label="Einen Tag früher">‹</button><button data-act="qTagWeg" data-id="${a.id}" data-d="1" aria-label="Einen Tag später">›</button>` : `<button data-act="qOrd" data-id="${a.id}" data-d="-1" aria-label="Nach oben">↑</button><button data-act="qOrd" data-id="${a.id}" data-d="1" aria-label="Nach unten">↓</button><button data-act="qTagWeg" data-id="${a.id}" data-d="1" aria-label="Auf morgen">Morgen</button>`}<button data-act="qBearb" data-id="${a.id}" aria-label="Bearbeiten">…</button></span></div></div>`;
@@ -1767,6 +1787,8 @@ const qAufgabe = id => qd().aufgaben.find(a => a.id === id);
 const QA = {
   qAnsicht(el) { Q.ansicht = el.dataset.v; try { localStorage.setItem("cursus.ansicht", Q.ansicht); } catch (_) {} render(); },
   qAndere() { Q.andereAuf = !Q.andereAuf; qRender(); },
+  qQuelle(el) { const a = qAufgabe(el.dataset.id), q = a && a.quelle; if (!q) return; const ziel = "zh=" + encodeURIComponent(q.art + ":" + q.ref);
+    if (audeAdr()) window.open(audeAdr().replace(/#.*$/, "") + "#" + ziel, "_blank"); else if (audeRahmen()) window.parent.postMessage({ aude: "zh", art: q.art, ref: q.ref }, "*"); },
   qHaken(el) { const a = qAufgabe(el.dataset.id); if (!a) return; if (!a.erledigt) { const L = qd().lauf; if (L && L.aufgabe === a.id) qStop(); a.erledigt = Date.now(); } else { a.erledigt = 0; a.ord = qOrdNeu(a.tag, false); } qSpeichern(); },
   qStartBtn(el) { const L = qd().lauf; if (L && L.aufgabe === el.dataset.id && !L.pause) qPause(); else qStart(el.dataset.id); qSpeichern(); },
   qOrd(el) { const a = qAufgabe(el.dataset.id); if (!a) return; const L = qTag(a.tag).filter(x => !x.erledigt), i = L.indexOf(a), j = i + (+el.dataset.d); if (j < 0 || j >= L.length) return; const t = L[j].ord; L[j].ord = a.ord; a.ord = t; if (a.ord === L[j].ord) a.ord += +el.dataset.d * 0.5; qSpeichern(); },

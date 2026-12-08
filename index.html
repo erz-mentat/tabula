@@ -103,7 +103,13 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .empty p{margin:0;color:var(--muted)}
 
 /* ---------- Editor ---------- */
-#editor{display:flex;flex-direction:column}
+#editor{display:flex;flex-direction:column;position:relative}
+/* Zusammenhang (seit Tabula LXIII): was an der offenen Seite hängt; schwebt über der Seite, ändert das Layout nicht */
+.zhbar{position:absolute;left:12px;z-index:3;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:calc(100% - 24px);padding:5px 8px;border:1px solid var(--line);border-radius:999px;background:var(--chrome);font-size:12px;color:var(--muted,inherit);box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.zhbar[hidden]{display:none}
+.zhbar button,.zhbar span.zhd{all:unset;padding:2px 9px;border:1px solid var(--line);border-radius:999px;color:var(--text,inherit);max-width:30ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zhbar button{cursor:pointer}.zhbar button:hover,.zhbar button:focus-visible{border-color:currentColor}
+.zhbar .zhzu{border:0;padding:2px 6px}
 .toolbar{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--chrome);border-bottom:1px solid var(--line);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:6px}
 .tb-group{display:flex;align-items:center;gap:2px;min-width:0}
@@ -1709,7 +1715,47 @@ async function editText(s) {
 }
 
 const secOf = p => p && S.nb && (S.nb.sections || []).find(x => x.id === p.sectionId) || null;
+// Zusammenhang (seit Tabula LXIII): Aude hält in tagwerk/zusammenhang.json fest, was zusammengehört (etwa das Dokument, aus dem diese Seite stammt).
+// Die offene Seite zeigt es als schmale Leiste; im Aude-Fenster und in Audes Web-Ansicht springt ein Klick dorthin.
+const ZH = { doc: null, at: 0, lade: null, zu: new Set() };
+const ZH_WORT = { dokument: 'Dokument', sitzung: 'Gespräch', buch: 'Buch', aufgabe: 'Cursus', termin: 'Cursus', akte: 'Akte', quaere: 'Suche', web: 'Webseite', silva: 'Silva' };
+const audeAdr = () => document.documentElement.getAttribute('data-aude') || '';
+const audeRahmen = () => document.documentElement.hasAttribute('data-in-daimonion') && window.parent !== window;
+async function zhDoc() {
+  if (!syncCfg()) return null; if (ZH.doc && Date.now() - ZH.at < 60e3) return ZH.doc; if (ZH.lade) return ZH.lade;
+  ZH.lade = (async () => { try { const r = await gh('/contents/tagwerk/zusammenhang.json'); if (r.ok) { const j = await r.json(); ZH.doc = JSON.parse(new TextDecoder().decode(b64bytes(String(j.content || '').replace(/\s+/g, '')))); } else if (r.status === 404) ZH.doc = { kanten: [] }; ZH.at = Date.now(); } catch (e) {} ZH.lade = null; return ZH.doc; })();
+  return ZH.lade;
+}
+async function zhZeigen() {
+  let bar = $('zhBar'); const pid = S.page && S.page.id;
+  if (!bar) { bar = document.createElement('div'); bar.id = 'zhBar'; bar.className = 'zhbar'; bar.hidden = true; $('editor').appendChild(bar); }
+  bar.hidden = true; if (!pid || ZH.zu.has(pid)) return;
+  const d = await zhDoc(); if (!d || !Array.isArray(d.kanten) || !S.page || S.page.id !== pid) return;
+  const ich = (x) => x && x.art === 'seite' && x.ref === pid, N = d.kanten.filter(k => !k.weg && (ich(k.a) || ich(k.b))).map(k => ich(k.a) ? k.b : k.a).filter(x => x && x.art && x.ref).slice(0, 6);
+  if (!N.length) return;
+  bar.textContent = ''; const kopf = document.createElement('span'); kopf.textContent = 'Hängt zusammen mit'; bar.appendChild(kopf);
+  for (const n of N) { const kann = (audeAdr() || audeRahmen()) && ['dokument', 'sitzung', 'buch', 'akte'].includes(n.art) || n.art === 'aufgabe', el = document.createElement(kann ? 'button' : 'span'); if (kann) el.type = 'button'; else el.className = 'zhd';
+    el.textContent = (ZH_WORT[n.art] || 'Aude') + ': ' + (n.titel || String(n.ref).split('/').pop()); el.title = el.textContent;
+    if (kann) el.onclick = () => { if (n.art === 'aufgabe') return void window.open(new URL('tagwerk/', location.href).href, '_blank');
+      if (audeAdr()) window.open(audeAdr().replace(/#.*$/, '') + '#zh=' + encodeURIComponent(n.art + ':' + n.ref), '_blank'); else window.parent.postMessage({ aude: 'zh', art: n.art, ref: n.ref }, '*'); };
+    bar.appendChild(el); }
+  const zu = document.createElement('button'); zu.type = 'button'; zu.className = 'zhzu'; zu.textContent = '×'; zu.setAttribute('aria-label', 'Leiste ausblenden'); zu.onclick = () => { ZH.zu.add(pid); bar.hidden = true; }; bar.appendChild(zu);
+  const tb = document.querySelector('#editor .toolbar'); bar.style.top = ((tb ? tb.offsetHeight : 48) + 8) + 'px'; bar.hidden = false;
+}
+// Sprung aus Aude an eine Seite: „seite=<id>“. Ist die Seite hier noch nicht angekommen, wird einmal abgeglichen und dann geöffnet.
+window.audeSprung = async (h) => { try { const id = new URLSearchParams(String(h || '').replace(/^#/, '')).get('seite'); if (!id) return; const mal = (window.audeSprung.mal = (window.audeSprung.mal || 0) + 1);
+  // Geduld: Beim ersten Öffnen holt Tabula seinen Stand erst; bis zu 25 Sekunden lang nachsehen, einmal dabei den Abgleich anstoßen.
+  let pg = null; for (let n = 0; n < 16; n++) { pg = await Store.get('pages', id); if (pg || mal !== window.audeSprung.mal) break; if (n === 1 && syncCfg()) { try { gitSync({}); } catch (e) {} } await new Promise(r => setTimeout(r, 1600)); }
+  if (mal !== window.audeSprung.mal) return;
+  if (!pg || pg.deleted) return toast(pg ? 'Diese Seite wurde gelöscht.' : 'Diese Seite ist hier noch nicht angekommen.');
+  await openNotebook(pg.notebookId, 0); const i = S.pages.findIndex(p => p.id === id); if (i > 0) await gotoPage(i); return true; } catch (e) {} };
+// Aude wiederholt die Nachricht, bis der Sprung bestätigt ist (die Seite lädt beim ersten Öffnen neu); Doppelte werden hier verschluckt.
+const SPR = { h: '', laeuft: false, ok: 0 };
+window.addEventListener('message', (e) => { const d = e.data; if (!d || d.aude !== 'sprung' || e.source !== window.parent || !audeRahmen()) return; const quelle = e.source;
+  if (d.h === SPR.h && (SPR.laeuft || Date.now() - SPR.ok < 20000)) return; SPR.h = d.h; SPR.laeuft = true;
+  Promise.resolve(window.audeSprung(d.h)).then(ok => { SPR.laeuft = false; if (ok) { SPR.ok = Date.now(); try { quelle.postMessage({ aude: 'sprung-ok', h: d.h }, '*'); } catch (_) {} } }); });
 function renderPageUI() {
+  zhZeigen();
   const sec = secOf(S.page), title = S.page && S.page.title ? S.page.title : '';
   const name = [sec && sec.title, title].filter(Boolean).join(' · ');
   $('pageName').textContent = name; $('pageName').hidden = !name;
