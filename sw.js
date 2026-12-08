@@ -1,5 +1,5 @@
 // Tabula Service Worker: startet sofort aus dem Zwischenspeicher und holt Updates im Hintergrund.
-const CACHE = 'tabula-v55';
+const CACHE = 'tabula-v56';
 const ASSETS = ['./', './index.html', './icon.png', './manifest.webmanifest', './rundgang.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
