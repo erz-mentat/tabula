@@ -45,7 +45,7 @@ const TW = (() => {
     if (opts.body) headers["Content-Type"] = "application/json";
     const url = `${apiVon(c)}/repos/${c.repo}/contents/${path}` + (opts.method ? "" : "?ref=main");
     try { const r = await fetch(url, { method: opts.method || "GET", headers, body: opts.body, cache: "no-store" }); if (r.ok || r.status === 304) standMelden(apiVon(c), c.token); return r; }
-    catch (e) { throw fail("offline", "Keine Verbindung zu GitHub."); }
+    catch (e) { const pc = apiVon(c) !== API_GH; const f = fail("offline", pc ? "Keine Verbindung zum Speicher auf dem PC." : "Keine Verbindung zu GitHub."); f.ziel = pc ? "pc" : "github"; throw f; }   // seit CCCLXXX: die Meldung nennt, wer wirklich fehlt
   }
   async function httpErr(r) {
     let msg = ""; try { msg = (await r.json()).message || ""; } catch (e) {}
