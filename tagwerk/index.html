@@ -533,7 +533,10 @@ function parseEvent(ev) {
   const tm = /aufgabe:([\w-]+)/.exec(ev.description || "");
   return { id: ev.id, title: ev.summary || "(ohne Titel)", start, end, allDay, transparent: ev.transparency === "transparent", type, desc: ev.description || "", link: ev.htmlLink || "", birthday: ev.eventType === "BIRTHDAY" || type === "geb", taskId: tm ? tm[1] : null };
 }
-const walkDay = i => i !== 6;
+/* Fußweg zur Bib und zum Gym an allen Tagen (Davids Ja vom 13.12.2026; bei Regen fährt er, der Weg zählt trotzdem).
+   Die Regel „bei Regen keine Bib vorschlagen“ gilt weiter nur Montag bis Samstag, damit der feste Sonntagsblock bei Regen nicht wegfällt. */
+const walkDay = i => true;
+const regenSperre = i => i !== 6;
 function wxFor(key) {
   const set = S.store.settings, o = set.wx && set.wx[key];
   const w = S.weather && S.weather.days ? S.weather.days[key] : null;
@@ -752,7 +755,7 @@ function computeSuggestions() {
   let gymNeed = Math.max(0, (+T.gym.perWeek || 0) - (counts.gym || 0));
   const gymAdj = d => (days[d.i - 1] && days[d.i - 1].types.gym) || (days[d.i + 1] && days[d.i + 1].types.gym);
   const gymOK = d => !d.closed && !d.types.gym && !skipped(d.key, "gym") && !gymAdj(d);
-  const bibOK = d => !d.closed && !d.types.bib && !skipped(d.key, "bib") && !S.holidays[d.key] && (!walkDay(d.i) || !wxFor(d.key).wet);
+  const bibOK = d => !d.closed && !d.types.bib && !skipped(d.key, "bib") && !S.holidays[d.key] && (!regenSperre(d.i) || !wxFor(d.key).wet);
   const sun = days[6];
   const ordered = [];
   if (T.bib.sundayFixed && bibOK(sun)) ordered.push(sun);
@@ -1095,7 +1098,7 @@ function planEntries() {
     }
     list.sort((a, b) => (a.allDay ? -1 : 0) - (b.allDay ? -1 : 0) || String(a.start).localeCompare(String(b.start)));
     const wx = wxFor(key);
-    days[key] = { items: list, wet: walkDay(i) ? wx.wet : false };
+    days[key] = { items: list, wet: regenSperre(i) ? wx.wet : false };
   }
   return days;
 }
@@ -1301,7 +1304,7 @@ function renderGrid() {
     heads += `<div class="head${isT ? " today" : ""}${on ? " on" : ""}"><div class="dl"><span class="d">${DSHORT[i]} ${date.getDate()}.</span><span class="lat">dies ${DLAT[i]}</span></div><div class="chips">`;
     if (hol) heads += `<span class="chip hol" title="${esc(hol.desc)}">${esc(hol.name)}</span>`;
     if (i < 5 && !(hol && hol.free)) heads += `<button class="chip tog" data-act="school" data-date="${key}" aria-pressed="${!!sch}" title="Schultag umschalten">${sch ? "Schule" : "schulfrei"}</button>`;
-    if (walkDay(i) && date >= today0) {
+    if (regenSperre(i) && date >= today0) {
       const wx = wxFor(key);
       const txt = wx.manual ? (wx.wet ? "nass (manuell)" : "trocken (manuell)") : wx.w ? `${wx.w.kind === "snow" ? "Schnee" : "Regen"} ${Math.round(+wx.w.pop || 0)} %` : "Wetter offen";
       heads += `<button class="chip wx${wx.wet ? " wet" : ""}" data-act="wx" data-date="${key}" title="Für den Fußweg zur Bib: tippen schaltet zwischen Vorhersage, nass und trocken">${txt}</button>`;
