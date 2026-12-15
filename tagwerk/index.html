@@ -28,7 +28,7 @@
   --mix: 20%;
   /* Farben der Google-Kalender-Farbpalette, damit Blöcke hier und in Google gleich aussehen */
   /* Terminfarben in Erdtönen, gleiche Reihenfolge wie Google (1 Lavendel … 11 Tomate) */
-  --g1: #8a7ba3; --g2: #7d9758; --g3: #845073; --g4: #c27766; --g5: #c4952f; --g6: #b85a2a; --g7: #4d8794; --g8: #7b6f62; --g9: #57618c; --g10: #5a7537; --g11: #a3362a;
+  --g1: #8a7ba3; --g2: #7d9758; --g3: #845073; --g4: #c27766; --g5: #c4952f; --g6: #b85a2a; --g7: #4d8794; --g8: #7b6f62; --g9: #57618c; --g10: #5a7537; --g11: #a3362a; --g12: #3f8a7c;
   --f-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --f-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --f-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -39,7 +39,7 @@
     --bg: #1d1e21; --surface: #242528; --surface-2: #2e2f33; --ink: #f3f0ea; --muted: #cbc6bc;
     --line: #5d5b57; --accent: #8b6cef; --accent-ink: #ffffff; --danger: #ef6b6b; --now: #ff7a6a;
     --hatch: rgba(243, 240, 234, .07); --scrim: rgba(0, 0, 0, .6); --mix: 26%;
-    --g1: #a597bd; --g2: #9bb575; --g3: #a8719a; --g4: #d9917f; --g5: #d8ae52; --g6: #d5774a; --g7: #6ea6b2; --g8: #9a8e80; --g9: #7b86b3; --g10: #7f9a57; --g11: #cc5b4b;
+    --g1: #a597bd; --g2: #9bb575; --g3: #a8719a; --g4: #d9917f; --g5: #d8ae52; --g6: #d5774a; --g7: #6ea6b2; --g8: #9a8e80; --g9: #7b86b3; --g10: #7f9a57; --g11: #cc5b4b; --g12: #5fb3a3;
     color-scheme: dark;
   }
 }
@@ -47,7 +47,7 @@
   --bg: #1d1e21; --surface: #242528; --surface-2: #2e2f33; --ink: #f3f0ea; --muted: #cbc6bc;
   --line: #5d5b57; --accent: #8b6cef; --accent-ink: #ffffff; --danger: #ef6b6b; --now: #ff7a6a;
   --hatch: rgba(243, 240, 234, .07); --scrim: rgba(0, 0, 0, .6); --mix: 26%;
-    --g1: #a597bd; --g2: #9bb575; --g3: #a8719a; --g4: #d9917f; --g5: #d8ae52; --g6: #d5774a; --g7: #6ea6b2; --g8: #9a8e80; --g9: #7b86b3; --g10: #7f9a57; --g11: #cc5b4b;
+    --g1: #a597bd; --g2: #9bb575; --g3: #a8719a; --g4: #d9917f; --g5: #d8ae52; --g6: #d5774a; --g7: #6ea6b2; --g8: #9a8e80; --g9: #7b86b3; --g10: #7f9a57; --g11: #cc5b4b; --g12: #5fb3a3;
   color-scheme: dark;
 }
 @media (max-width: 760px) { :root { --pph: 52px; } }
@@ -246,7 +246,7 @@ input[type="number"] { font-family: var(--f-mono); font-variant-numeric: tabular
    (Gym, Tests, die Jetzt-Linie). XLVI hatte denselben Versuch, stand aber im falschen Stilblock und wirkte nicht. */
 :root[data-theme="dark"], :root[data-in-daimonion], :root:not([data-theme="light"]) {
   --mix: 11%; --line: #3d3e43; --now: #f0b54a;
-  --g1: #b39cf8; --g2: #ece9f4; --g3: #d6cbff; --g4: #8e8a99; --g5: #b9b5c6; --g6: #d9b77c; --g7: #8b6cef; --g8: #6a52d1; --g9: #a493e8; --g10: #7f8691; --g11: #f0b54a; }
+  --g1: #b39cf8; --g2: #ece9f4; --g3: #d6cbff; --g4: #8e8a99; --g5: #b9b5c6; --g6: #d9b77c; --g7: #8b6cef; --g8: #6a52d1; --g9: #a493e8; --g10: #7f8691; --g11: #f0b54a; --g12: #7ec4b4; }
 .col { background-image: linear-gradient(color-mix(in srgb, var(--line) 55%, transparent) 1px, transparent 1px); }
 .blk.plan { background: color-mix(in srgb, var(--c) var(--mix), var(--surface-2)); border-left: 3px solid var(--c); }
 .blk.plan:hover { background: color-mix(in srgb, var(--c) 18%, var(--surface-2)); }
@@ -408,7 +408,7 @@ const DSHORT = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 const DLONG = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
 const DLAT = ["Lunae", "Martis", "Mercurii", "Iovis", "Veneris", "Saturni", "Solis"];
 const MON = ["Jan", "Feb", "März", "Apr", "Mai", "Juni", "Juli", "Aug", "Sep", "Okt", "Nov", "Dez"];
-const TYPE_ORDER = ["gt", "lern", "fokus", "bib", "gym", "va", "vb", "yt", "sach", "abend"];
+const TYPE_ORDER = ["gt", "lern", "fokus", "bib", "gym", "schach", "va", "vb", "yt", "sach", "abend"];
 const OTHER_ORDER = ["fokus", "lern", "va", "vb", "sach", "yt"];
 const RANK = { bib: [3, 1, 1, 1, 3, 0, 9], gym: [0, 2, 1, 2, 0, 1, 3], gymBib: [1, 0, 0, 0, 1, 1, 2], lern: [1, 0, 0, 0, 1, 2, 3] };
 const META = {
@@ -417,11 +417,12 @@ const META = {
   va: { label: "Vorlesung A", color: "7" }, vb: { label: "Lektüre", color: "1" },
   yt: { label: "YouTube", color: "4" }, sach: { label: "Primärbuch", color: "2" },
   abend: { label: "Sekundärbuch", color: "5" }, geb: { label: "Geburtstag", color: "11" },
-  test: { label: "Test", color: "11" }, gt: { label: "Wochenendprojekt", color: "8" }, task: { label: "Aufgabe", color: "11" }
+  test: { label: "Test", color: "11" }, gt: { label: "Wochenendprojekt", color: "8" }, task: { label: "Aufgabe", color: "11" },
+  schach: { label: "Schach", color: "12" }
 };
 /* Blöcke, die auch innerhalb der Bibliothekszeit laufen dürfen, und Höchstzahl pro Tag */
 const INNER = { gt: true, lern: true, va: true, vb: true, yt: true };
-const PERDAY = { gt: 2, lern: 1, fokus: 1, va: 2, vb: 2, yt: 2, sach: 1 };
+const PERDAY = { gt: 2, lern: 1, fokus: 1, va: 2, vb: 2, yt: 2, sach: 1, schach: 1 };
 const DEFAULT_STORE = {
   settings: {
     weekendStart: "08:00", dayEnd: "23:00", afterSchool: 30, buffer: 15,
@@ -440,7 +441,9 @@ const DEFAULT_STORE = {
     yt: { dur: 60, perWeek: 6, from: "19:00", to: "23:00" },
     sach: { dur: 45, perWeek: 6, from: "08:00", to: "23:00" },
     abend: { dur: 45, fixed: "23:00" },
-    gt: { dur: 120, perWeek: 2, from: "08:00", to: "21:00", optional: 1 }
+    gt: { dur: 120, perWeek: 2, from: "08:00", to: "21:00", optional: 1 },
+    /* Seit LXVIII (Davids Antwort 14.12.: „30 passt, auch dann für Cursus blocken“): die tägliche halbe Stunde Schachtraining in Ludus */
+    schach: { dur: 30, perWeek: 7, from: "15:00", to: "22:30" }
   },
   lectures: { va: { name: "", total: 0, sid: "a0" }, vb: { name: "", total: 0, sid: "b0" } },
   yt: [],
@@ -943,7 +946,7 @@ function computeSuggestions() {
   const lernNeed = Math.max(0, (+T.lern.perWeek || 0) + testEves - cur("lern"));
   const lernPlaced = placeN("lern", lernNeed);
   if (lernNeed - lernPlaced > 0) short.lern = lernNeed - lernPlaced;
-  for (const type of ["fokus"]) {
+  for (const type of ["fokus", "schach"]) {
     const need = Math.max(0, (+T[type].perWeek || 0) - cur(type));
     const left = need - placeN(type, need);
     if (left > 0) short[type] = left;
